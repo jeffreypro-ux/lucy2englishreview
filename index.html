@@ -278,6 +278,8 @@ const SITE = {
   studentName: "Lucy",
   teacherLine: "每节课后记得来复习哦 🌟",
   mascot: "🦉",
+  // 精剪视频：把 mp4 上传到仓库，和 index.html 同一目录（单文件勿超 100MB）
+  videoUrl: "highlight.mp4",
 };
 
 const LESSONS = [
@@ -1326,6 +1328,16 @@ function homePage(){
       <h3>点这里看每节课录像 📼</h3>
       <div class="meta">下课后第二天更新 · 配合笔记复习效果更好</div>
       <div class="arrow">→</div>
+    </div>
+    <div class="lesson-card video-card">
+      <div class="no" style="background:#dbeafe; color:#1d4ed8;">🎬 视频精剪</div>
+      <video id="hlVideo" controls preload="metadata" playsinline src="${SITE.videoUrl}"
+             style="width:100%; border-radius:12px; background:#0f172a; min-height:120px;"
+             onerror="document.getElementById('hlVideoTip').style.display='block'"></video>
+      <div id="hlVideoTip" style="display:none; font-size:12.5px; color:var(--sub); margin-top:6px;">
+        未找到视频文件：把精剪 mp4 命名为 <b>highlight.mp4</b>，上传到仓库和 index.html 同一目录
+      </div>
+      <div class="meta" style="margin-top:6px;">网页内直接播放 · 无需跳转</div>
     </div>
   </div>
 
