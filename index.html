@@ -146,6 +146,10 @@
     padding:8px 12px; border-radius:0 10px 10px 0; font-size:14.5px; color:#1e3a8a;
   }
   .word-e .say{width:24px; height:24px; font-size:12px; vertical-align:-5px;}
+  .wcat{padding:5px 13px; border-radius:999px; border:1.5px solid #f3ddc2; background:#fff; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; transition:.15s;}
+  .wcat.on{background:var(--brand); border-color:var(--brand); color:#fff;}
+  .wcat small{font-weight:400; opacity:.75;}
+  .wordcats{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;}
   .empty{text-align:center; color:var(--sub); padding:50px 0;}
 
   /* ===== 声音设置 ===== */
@@ -959,6 +963,48 @@ const LESSONS = [
       ]},
       { h: "六、课后作业", type: "homework", text: "背熟 Part 2「一起读书」成稿（30 秒版）；把 Part 3 三题段练熟（计时训练页选 30–40 秒）；下周继续模考新话题。" }
     ]
+  },
+  {
+    id: 15,
+    date: "2026-11-26",
+    title: "第十五课：复习实战问诊",
+    subtitle: "Mike 老师 · 十连问 · 外贸工作英语",
+    sections: [
+      { h: "一、课前热身：already 与完成时", type: "list", items: [
+        "<span class='en'>I have already had dinner.</span> 我已经吃完饭了。（already 已经 → 现在完成时）",
+        "<span class='en'>I have already finished my work.</span> 我已经上完班了。",
+        "<span class='en'>Why did you not finish your homework yesterday?</span> 特殊疑问句：疑问词 + 助动词 + 主语 + 动词 ✅"
+      ]},
+      { h: "二、Lucy 当面试官：5 个特殊疑问句（实战修正版）", type: "list", items: [
+        "Q1 <span class='en'>What did you do when you finished your work?</span> 下班后做什么？",
+        "Q2 <span class='en'>How do you get to the office?</span> 怎么去公司？（<span class='en'>get to</span> 到达；Mike: It depends — if it rains, I take the bus. 看情况）",
+        "Q3 <span class='en'>What makes you happy when you go to the office by bike?</span>（修正版：先说重点「去公司的路上」再说方式；make someone happy）",
+        "Q4 <span class='en'>How far is your home from the office?</span> 家离公司多远？（only ten minutes! 只有十分钟）",
+        "Q5 <span class='en'>You go to work by bike for only ten minutes, but you sound very hurry. So when do you usually get up?</span>（复合问句：信息铺垫 + so 衔接提问）"
+      ]},
+      { h: "三、Mike 的回答里的实用表达", type: "list", items: [
+        "<span class='en'>It depends.</span> 看情况",
+        "<span class='en'>You sound very hurry.</span> 你听起来很匆忙（sound like 听起来）",
+        "早晨流程：get up at 7:30 → 20min phone → 10min wash → 10min breakfast → 10min bike → arrive at 8:20",
+        "<span class='en'>a couple of times</span> 好几次（couple 两个/几个）",
+        "<span class='en'>If I feel good, I eat. If I feel bad, I stop.</span> 感觉好就吃，不舒服就停（广东人吃辣的真实写照）"
+      ]},
+      { h: "四、情态动词造问句（5 句实战）", type: "list", items: [
+        "<span class='en'>Would you like to have some traditional Chinese medicine drinks?</span> 想喝点凉茶吗？（<span class='en'>TCM</span> 中药简称）",
+        "<span class='en'>Will you have a class tomorrow?</span> 明天有课吗？（will 将来）",
+        "<span class='en'>Will you be enjoying it when you have a class with others?</span>（enjoy 享受；will be doing）",
+        "<span class='en'>Do you usually speak English with foreigners?</span>（<b>没有情态动词的一般疑问句用 do you</b>；do 只是语法结构没有实际意思，情态动词有实际意思、更委婉地道）",
+        "<span class='en'>Do you think there is any development in your job?</span>（is there 表「有没有」）"
+      ]},
+      { h: "五、外贸工作英语（Mike 的场景词汇）", type: "list", items: [
+        "<span class='en'>have a phone call with clients</span> 给客户打电话 · <span class='en'>customer</span> 客户",
+        "<span class='en'>explain the project details</span> 解释项目细节 · <span class='en'>deliver time</span> 交期",
+        "<span class='en'>how to ship the products</span> 怎么发货 · <span class='en'>close the deal</span> 成交",
+        "<span class='en'>translate</span> 翻译 —— 帮不会英语的 <span class='en'>colleagues</span>（同事，如 engineers 工程师）翻译给客户",
+        "知识点：外贸（<span class='en'>foreign trading</span>）不是行业是<b>岗位</b>；行业是 <span class='en'>industry</span>（如房地产、金融、教育）"
+      ]},
+      { h: "六、本课收获与作业", type: "homework", text: "Lucy 的感受：不像背书了，想讲什么就努力表达什么——回到第一课的理念「不会说你就问」。明天开始复习陈述句，把这节课的 10 个问句挑 5 个换成自己的内容再问一遍。" }
+    ]
   }
   // ★★★ 新课程粘贴在这一行上方 ★★★
 ];
@@ -1118,7 +1164,17 @@ const WORDS = [
   { w:"fail",         p:"/feɪl/",          m:"v. 失败",                e:"This will make the plan fail." },
   { w:"conversation", p:"/ˌkɒnvəˈseɪʃn/", m:"n. 交谈",                e:"Meet together and have a conversation." },
   { w:"sense",        p:"/sens/",          m:"n. 感觉，意识",          e:"A sense of direction." },
-  { w:"reason",       p:"/ˈriːzn/",        m:"n. 原因",                e:"One of the reasons that will make the plan fail." }
+  { w:"reason",       p:"/ˈriːzn/",        m:"n. 原因",                e:"One of the reasons that will make the plan fail." },
+  { w:"already",      p:"/ɔːlˈredi/",       m:"adv. 已经",              e:"I have already finished my work." },
+  { w:"depend",       p:"/dɪˈpend/",        m:"v. 取决于",              e:"It depends. If it rains, I take the bus." },
+  { w:"sound",        p:"/saʊnd/",          m:"v. 听起来",              e:"You sound very hurry." },
+  { w:"couple",       p:"/ˈkʌpl/",          m:"n. 两个，几个",          e:"Go to the toilet for a couple of times." },
+  { w:"local",        p:"/ˈləʊkl/",         m:"adj. 当地的",            e:"I am a local Cantonese person." },
+  { w:"Cantonese",    p:"/ˌkæntəˈniːz/",    m:"n./adj. 广东人（的）",   e:"Local Cantonese people." },
+  { w:"translate",    p:"/trænzˈleɪt/",     m:"v. 翻译",                e:"I need to translate for my colleagues." },
+  { w:"colleague",    p:"/ˈkɒliːɡ/",        m:"n. 同事",                e:"My colleagues can't speak English." },
+  { w:"customer",     p:"/ˈkʌstəmə/",       m:"n. 客户",                e:"Explain the details to the customer." },
+  { w:"industry",     p:"/ˈɪndəstri/",      m:"n. 行业",                e:"What kind of industry are you working on?" }
   // ★★★ 新单词粘贴在这一行上方 ★★★
 ];
 
@@ -1592,21 +1648,26 @@ function drillsPage(){
 }
 
 /* ---------- 生词本页 ---------- */
-function wordsPage(filter=""){
+const WCATS = [
+  ["all","全部"],["n","名词"],["v","动词"],["adj","形容词"],["adv","副词"],["phr","短语"],["other","其他"]
+];
+let wordCat = "all";
+
+function wordCatOf(w){
+  const m = (w.m||"").trim();
+  if(m.startsWith("n.")) return "n";
+  if(m.startsWith("v.")) return "v";
+  if(m.startsWith("adj.")) return "adj";
+  if(m.startsWith("adv.")) return "adv";
+  if(m.startsWith("phr.")) return "phr";
+  return "other";
+}
+
+function wordListHTML(filter, cat){
   const f = filter.trim().toLowerCase();
-  const list = WORDS.filter(w=>!f || w.w.toLowerCase().includes(f) || w.m.includes(f));
-  const fv = filter.replace(/"/g,"&quot;");
-  return `
-  <div class="crumb" style="padding-top:20px;">${backHome()}</div>
-  <div class="lesson-head">
-    <h1>🔤 生词本</h1>
-    <div class="meta">共 ${WORDS.length} 个单词 · 点 🔈 听发音</div>
-  </div>
-  <div class="search-row">
-    <input class="search" id="wordSearch" placeholder="搜索单词或中文意思…" value="${fv}" oninput="renderWords(this.value)">
-  </div>
-  <div id="wordList">
-    ${list.length ? list.map(w=>`
+  const list = WORDS.filter(w=>(cat==="all" || wordCatOf(w)===cat)
+                      && (!f || w.w.toLowerCase().includes(f) || w.m.includes(f)));
+  return list.length ? list.map(w=>`
       <div class="word-card">
         <div class="word-main">
           <div class="word-top">
@@ -1618,14 +1679,37 @@ function wordsPage(filter=""){
           <div class="word-e">${w.e||""}${w.e?sayBtn(w.e):""}</div>
         </div>
       </div>`).join("")
-    : `<div class="empty">没有找到相关单词 😢</div>`}
-  </div>`;
+    : `<div class="empty">${cat==="all" && !f ? "暂无单词" : "没有找到相关单词 😢"}</div>`;
+}
+
+function wordsPage(filter=""){
+  const counts = {};
+  WORDS.forEach(w=>{ const c=wordCatOf(w); counts[c]=(counts[c]||0)+1; });
+  const fv = filter.replace(/"/g,"&quot;");
+  return `
+  <div class="crumb" style="padding-top:20px;">${backHome()}</div>
+  <div class="lesson-head">
+    <h1>🔤 生词本</h1>
+    <div class="meta">共 ${WORDS.length} 个单词 · 点 🔈 听发音 · 按词性分类筛选</div>
+  </div>
+  <div class="search-row">
+    <input class="search" id="wordSearch" placeholder="搜索单词或中文意思…" value="${fv}" oninput="renderWords(this.value)">
+  </div>
+  <div class="wordcats" id="wordCats">
+    ${WCATS.map(([k,label])=>`<span class="wcat ${k===wordCat?'on':''}" data-cat="${k}" onclick="setWordCat('${k}')">${label} <small>${k==="all"?WORDS.length:(counts[k]||0)}</small></span>`).join("")}
+  </div>
+  <div id="wordList">${wordListHTML(filter, wordCat)}</div>`;
+}
+
+function setWordCat(c){
+  wordCat = c;
+  document.querySelectorAll("#wordCats .wcat").forEach(el=>el.classList.toggle("on", el.dataset.cat===c));
+  const input = document.getElementById("wordSearch");
+  document.getElementById("wordList").innerHTML = wordListHTML(input?input.value:"", c);
 }
 
 function renderWords(v){
-  const tmp = document.createElement("div");
-  tmp.innerHTML = wordsPage(v);
-  document.getElementById("wordList").innerHTML = tmp.querySelector("#wordList").innerHTML;
+  document.getElementById("wordList").innerHTML = wordListHTML(v, wordCat);
   const input = document.getElementById("wordSearch");
   input.focus(); input.setSelectionRange(input.value.length, input.value.length);
 }
