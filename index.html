@@ -246,6 +246,7 @@
     <nav class="navlinks">
       <a href="#/" onclick="go('#/')" data-route="home">首页</a>
       <a class="replay" href="https://my.feishu.cn/drive/folder/I5Hmf7gAgl50d9dOGvBcOMYznSc" target="_blank" rel="noopener">📼 课程回放</a>
+      <a href="#/models" onclick="go('#/models')" data-route="models">📑 范文中心</a>
       <a href="#/timer" onclick="go('#/timer')" data-route="timer">⏱ 计时训练</a>
       <a href="#/drills" onclick="go('#/drills')" data-route="drills">举一反三</a>
       <a href="#/words" onclick="go('#/words')" data-route="words">生词本</a>
@@ -1091,6 +1092,44 @@ const LESSONS = [
       ]},
       { h: "六、课后作业", type: "homework", text: "把「上周生活」成稿抄写读熟；错词（manage/proper/whenever/hard-heart-hurt）各造 1 句；练习场单词闪电战每天 50 词一轮。" }
     ]
+  },
+  {
+    id: 18,
+    date: "2026-12-02",
+    title: "第十八课：范文极速训练",
+    subtitle: "Mike 老师 · 造句金句 · 极速跟读 · 即兴表达",
+    sections: [
+      { h: "一、单词闪电 + 课堂造句金句", type: "list", items: [
+        "<span class='en'>It's impossible to finish the work.</span> 这份工作不可能完成。",
+        "<span class='en'>More and more experiments can improve our efficiency.</span> 越来越多的实验能提升效率。",
+        "<span class='en'>I usually come across the bus when I go to work.</span> 上班路上我常遇到公交车。（when I 不是 when we）",
+        "<span class='en'>We should protect everyone's privacy.</span> 我们应该尊重每个人的隐私。",
+        "<span class='en'>I think the activity is fantastic.</span> 今天的活动太棒了。（fantastic 极好的）",
+        "<span class='en'>Today what you did makes me surprised.</span> 你今天的所作所为让我很惊讶。（what you did 从句）",
+        "成功 family：<span class='en'>success</span>（名词）/ <span class='en'>successful</span>（形容词）/ <span class='en'>fail</span>（失败）/ <span class='en'>I fail to do something</span> 没能做到某事",
+        "<span class='en'>grocery store</span> 小卖部、杂货店（grocery 杂货）",
+        "<span class='en'>Right now, the economic environment makes all kinds of industries hard.</span> 现在的经济环境让各行各业都难做。",
+        "发音纠正：<span class='en'>economic</span> /ˌiːkəˈnɒmɪk/ 重音在第二音节"
+      ]},
+      { h: "二、范文极速训练①：为什么和朋友做计划", type: "list", items: [
+        "<span class='en'>Making plans with friends means not only someone can watch me, but also it gives me motivation to keep going.</span>",
+        "练法：中文语调 → 英语模仿 → 最快速挑战（过脑子说，不是为了说而说）",
+        "卡壳应对：2 秒内想不出就换表达，不要硬想；先把结构记熟（it gives me…）"
+      ]},
+      { h: "三、范文极速训练②：坚持计划", type: "list", items: [
+        "<span class='en'>Yes, it's very important. Sticking to plans can give me a sense of direction, but it's not enough. We also have to keep going and reach our goals.</span>",
+        "技巧：<span class='en'>but it's not enough</span> 用 it 代替前面的 a sense of direction——更流利、更省力气"
+      ]},
+      { h: "四、即兴表达：What do you think of plans?（成稿）", type: "list", items: [
+        "<span class='en'>I think making plans in my free time is very important.</span>",
+        "<span class='en'>Actually, making plans can give me a sense of direction and let me know what I do in the next step.</span>",
+        "<span class='en'>To be honest, it can give me motivation to keep going, but it's not enough.</span>",
+        "<span class='en'>We also have to keep going and reach our goals.</span>",
+        "结尾锁句：<span class='en'>That's what I want to say. / That's my opinion.</span>",
+        "Mike 的发散框架：观点 → 和朋友做计划 vs 自己做计划 → 坚持执行"
+      ]},
+      { h: "五、课后作业", type: "homework", text: "两篇极速范文各跟读 10 遍直到脱口而出；「What do you think of plans」成稿说流利；单词继续闪电+造句。" }
+    ]
   }
   // ★★★ 新课程粘贴在这一行上方 ★★★
 ];
@@ -1277,7 +1316,13 @@ const WORDS = [
   { w:"surprise",     p:"/səˈpraɪz/",       m:"n. 惊讶",              e:"To my surprise, she said yes." },
   { w:"challenge",    p:"/ˈtʃælɪndʒ/",      m:"n. 挑战",              e:"It's a challenge for me." },
   { w:"regular",      p:"/ˈreɡjələ/",       m:"adj. 有规律的",        e:"My life is very regular." },
-  { w:"relax",        p:"/rɪˈlæks/",        m:"v. 放松",              e:"I can have time to relax myself." }
+  { w:"relax",        p:"/rɪˈlæks/",        m:"v. 放松",              e:"I can have time to relax myself." },
+  { w:"fantastic",  p:"/fænˈtæstɪk/",   m:"adj. 极好的",          e:"I think the activity is fantastic." },
+  { w:"surprised",  p:"/səˈpraɪzd/",    m:"adj. 感到惊讶的",      e:"Today what you did makes me surprised." },
+  { w:"economic",   p:"/ˌiːkəˈnɒmɪk/",  m:"adj. 经济的",          e:"The economic environment is hard." },
+  { w:"environment",p:"/ɪnˈvaɪrənmənt/",m:"n. 环境",              e:"The economic environment." },
+  { w:"grocery",    p:"/ˈɡrəʊsəri/",    m:"n. 杂货",              e:"a grocery store 小卖部" },
+  { w:"success",    p:"/səkˈses/",      m:"n. 成功",              e:"Success takes time." }
   // ★★★ 新单词粘贴在这一行上方 ★★★
 ];
 
@@ -1363,6 +1408,126 @@ const DRILLS = [
     "<span class='en'>Chemistry helps us make medicine, which can save people's lives.</span> 化学帮我们制药，这能挽救生命。",
     "<span class='en'>I asked a photographer out, which was my first time to meet a stranger.</span> 我约了一位摄影师，那是我第一次见陌生人。"
   ]}
+];
+
+/* ================================================================
+   ★ 范文中心数据（全课程成段范文 · 新增粘贴在 ★★★ 上方）
+   ================================================================ */
+const MODELS = [
+  { t: "自我介绍", ref: "第 3 课", items: [
+    "<span class='en'>Hello, I'm Lucy. I'm usually very busy at work, but I really love my job.</span>",
+    "<span class='en'>I can speak a little English, but I can't speak very well, so I'm studying English now.</span>",
+    "<span class='en'>I like music and traveling, and I also like eating spicy food.</span>",
+    "<span class='en'>My home is a little far from the station, so I go to work by bus every day.</span>",
+    "<span class='en'>This is me, thank you!</span>"
+  ]},
+  { t: "介绍化学（背诵稿）", ref: "第 4 课", items: [
+    "<span class='en'>Hello everyone, let me introduce chemistry.</span>",
+    "<span class='en'>Chemistry is a science, and it's all around us.</span>",
+    "<span class='en'>When we cook every day, there are chemical reactions in the pot.</span>",
+    "<span class='en'>Chemistry helps us when we wash our hands with soap.</span>",
+    "<span class='en'>Water is made of hydrogen and oxygen. Salt is made of sodium and chlorine.</span>",
+    "<span class='en'>Most people think chemistry is very hard, but I think it is very interesting.</span>",
+    "<span class='en'>I used to be afraid of chemistry, but since I did experiments in the lab, I fell in love with it.</span>",
+    "<span class='en'>Chemistry is very important, so we should learn it well.</span>",
+    "<span class='en'>It can help us make medicine, and it can save people's lives.</span>",
+    "<span class='en'>It can also protect the environment and make our life better and better.</span>",
+    "<span class='en'>This is my major. Thank you very much!</span>"
+  ]},
+  { t: "最有意义的一次旅行", ref: "第 5 课", items: [
+    "<span class='en'>Recently, the most meaningful trip was to Shenzhen.</span>",
+    "<span class='en'>A few days ago I felt very bored. What ways can I make myself relax?</span>",
+    "<span class='en'>I asked a photographer out, and actually I didn't know her before. This was my first time to meet her.</span>",
+    "<span class='en'>We went to the seaside and took photos. We were very happy.</span>",
+    "<span class='en'>So when you feel bored, don't worry. Maybe happiness is waiting for you at the next moment.</span>"
+  ]},
+  { t: "Will AI take my job?", ref: "第 7 课", items: [
+    "<span class='en'>Will AI take my job? My answer is no.</span>",
+    "<span class='en'>If AI takes my job, my leader will be very afraid, because he needs a person to take responsibility.</span>",
+    "<span class='en'>There may be an accident that someone gets hurt at my working time, and my leader must find the first person.</span>",
+    "<span class='en'>Although AI is famous and revolutionary, it is impossible to take my job.</span>"
+  ]},
+  { t: "Describe Your Best Friend", ref: "第 8 课", items: [
+    "<span class='en'>Although I have many friends, my best friend is my boyfriend.</span>",
+    "<span class='en'>When we discuss some topics, we can freely share our thoughts.</span>",
+    "<span class='en'>During our time together, if I have something I don't like, I can speak directly, and he will change accordingly.</span>",
+    "<span class='en'>We have known each other for over four years.</span>",
+    "<span class='en'>During these four years, we are so happy together.</span>",
+    "<span class='en'>We are not only happy but also grew up together, and we went through ups and downs in life.</span>",
+    "<span class='en'>So I think this is very precious. He is my best friend.</span>"
+  ]},
+  { t: "友谊中最重要的品质", ref: "第 9 课", items: [
+    "<span class='en'>I think the same feelings is the most valued quality in friendship.</span>",
+    "<span class='en'>Because in the same thing, it means we have the same feelings and we have the same decisions.</span>",
+    "<span class='en'>If we don't, we will easily have different opinions, so our friendship won't be stable.</span>"
+  ]},
+  { t: "有必要和老朋友保持联系吗", ref: "第 11 课", items: [
+    "<span class='en'>I think it's necessary to keep in touch with my old friends.</span>",
+    "<span class='en'>Because I think old friends have the same feelings. She doesn't need to take time to know each other.</span>",
+    "<span class='en'>Because they tend to be more accepting than new friends, and willing to listen to my ideas.</span>",
+    "<span class='en'>During this process, we can not only be ourselves but also develop a deeper friendship.</span>",
+    "<span class='en'>So I think it's necessary to do it. We should try new things together.</span>"
+  ]},
+  { t: "你想学的技能 · 唱歌", ref: "第 12 课", items: [
+    "<span class='en'>Recently, I want to learn how to sing very well.</span>",
+    "<span class='en'>Because someone sings very well in KTV, and they are very confident and great.</span>",
+    "<span class='en'>But I can't sing very well, so I want to learn how to sing well from others.</span>"
+  ]},
+  { t: "如何保持健康 · 睡够", ref: "第 12 课", items: [
+    "<span class='en'>I have an effective way to keep healthy, which is sleeping enough.</span>",
+    "<span class='en'>It means whenever I go to bed too late, I will get up until sleeping enough.</span>",
+    "<span class='en'>If I don't, at work I will get tired and our efficiency is dropping, so it turns into a vicious cycle.</span>"
+  ]},
+  { t: "上周做了什么 · 规律生活", ref: "第 17 课", items: [
+    "<span class='en'>Actually, my life is very regular. Every day I go to work and after work I walk my dog.</span>",
+    "<span class='en'>At the same time, I can have time to relax myself. I also read some books at my rest time.</span>",
+    "<span class='en'>Although my life is regular and boring, I will ask someone to take photos or go to a new restaurant to make me happy.</span>"
+  ]},
+  { t: "空闲时间做计划吗", ref: "第 17 课", items: [
+    "<span class='en'>I like making plans in my free time.</span>",
+    "<span class='en'>Actually, it gives me a sense of direction and I know what I do in the next step.</span>",
+    "<span class='en'>But I don't know if I can finish the plan. It's a challenge for me.</span>"
+  ]},
+  { t: "感情中最重要的是什么", ref: "第 16 课", items: [
+    "<span class='en'>Actually, our relationship cannot be stable if we don't have a good conversation and solve these questions.</span>",
+    "<span class='en'>In our relationship we must have some questions. If we don't have a good conversation and solve them, our relationship will get broken.</span>",
+    "<span class='en'>So when we have a problem, we should speak openly and immediately.</span>",
+    "<span class='en'>Then our relationship will be better and better.</span>"
+  ]},
+  { t: "平衡工作与生活", ref: "第 16 课", items: [
+    "<span class='en'>Actually, my work is just a way to give me some money and make my life better.</span>",
+    "<span class='en'>My attitude helps me avoid something that makes my life anxious.</span>",
+    "<span class='en'>I should balance my work and my life, then I can enjoy my relationship.</span>"
+  ]},
+  { t: "雅思 P1 · Free Time Plans", ref: "第 13-14 课", items: [
+    "Q: Do you like making plans for your free time?<br><span class='en'>Yes, I do. I like making plans in my free time. This will let me know what I do next step. It gives me a clear goal.</span>",
+    "Q: Do you usually make plans with your friends?<br><span class='en'>I don't often do this because I'm not sure when my friend is free and some unexpected things.</span>",
+    "Q: Is it easy to manage your time?<br><span class='en'>I think it's very difficult because there are always unexpected things happen, so I usually change the plan.</span>",
+    "Q: What if the plan gets cancelled?<br><span class='en'>I will ask her the reason, and if she had unexpected things, we can just make another plan.</span>"
+  ]},
+  { t: "雅思 P2 · 一起读书的计划", ref: "第 14 课", items: [
+    "<span class='en'>Jenny is my good friend. We have a plan to read a book together.</span>",
+    "<span class='en'>We planned to finish this book in five days.</span>",
+    "<span class='en'>We can meet together and have a conversation this weekend.</span>",
+    "<span class='en'>I think the plan is very good because it's not only close our friendship, but also learn something from Jenny.</span>"
+  ]},
+  { t: "极速范文① · 为什么和朋友做计划", ref: "第 18 课", items: [
+    "<span class='en'>Making plans with friends means not only someone can watch me, but also it gives me motivation to keep going.</span>",
+    "练法：中文语调 → 英语模仿 → 最快速挑战，过脑子说"
+  ]},
+  { t: "极速范文② · 坚持计划", ref: "第 18 课", items: [
+    "<span class='en'>Yes, it's very important. Sticking to plans can give me a sense of direction, but it's not enough.</span>",
+    "<span class='en'>We also have to keep going and reach our goals.</span>",
+    "技巧：but it's not enough 用 it 代替前面的方向感"
+  ]},
+  { t: "What do you think of plans?", ref: "第 18 课", items: [
+    "<span class='en'>I think making plans in my free time is very important.</span>",
+    "<span class='en'>Actually, making plans can give me a sense of direction and let me know what I do in the next step.</span>",
+    "<span class='en'>To be honest, it can give me motivation to keep going, but it's not enough.</span>",
+    "<span class='en'>We also have to keep going and reach our goals.</span>",
+    "<span class='en'>That's what I want to say.</span>"
+  ]}
+  // ★★★ 新范文粘贴在这一行上方 ★★★
 ];
 
 /* ================================================================
@@ -1460,6 +1625,12 @@ function homePage(){
       <div class="meta">选话题定时长 · 练满 3 轮 🎙</div>
       <div class="arrow">→</div>
     </div>
+    <div class="lesson-card" onclick="go('#/models')">
+      <div class="no">${MODELS.length} 篇范文</div>
+      <h3>📑 范文中心 · 成段背诵</h3>
+      <div class="meta">全课程演讲成稿 · 每句可跟读 🎙</div>
+      <div class="arrow">→</div>
+    </div>
     <div class="lesson-card" onclick="go('#/drills')">
       <div class="no">${DRILLS.length} 个句型</div>
       <h3>举一反三 · 跟读仿写</h3>
@@ -1535,6 +1706,22 @@ function lessonPage(id){
     ${prev?`<a href="#/lesson/${prev.id}" onclick="go('#/lesson/${prev.id}');return false;">← 第 ${prev.id} 课</a>`:"<span></span>"}
     ${next?`<a href="#/lesson/${next.id}" onclick="go('#/lesson/${next.id}');return false;">第 ${next.id} 课 →</a>`:"<span></span>"}
   </div>`;
+}
+
+/* ---------- 范文中心页 ---------- */
+function modelsPage(){
+  return `
+  <div class="crumb" style="padding-top:20px;">${backHome()}</div>
+  <div class="lesson-head">
+    <h1>📑 范文中心</h1>
+    <div class="meta">全课程成段范文 · 每句带 🔈 跟读 · 练到脱口而出</div>
+  </div>
+  ${MODELS.map(m=>`
+    <div class="block">
+      <h2><span class="dot"></span>${m.t} <span style="font-size:12px; color:var(--sub); font-weight:400;">${m.ref}</span></h2>
+      ${m.items.map(it=>`<div class="sline">${it}${sayBtn(stripEn(it))}</div>`).join("")}
+    </div>`).join("")}
+  <footer style="text-align:center; color:#c4ad8e; font-size:12.5px; padding:20px 0;">每天挑 1 篇范文，跟读 10 遍 🌱</footer>`;
 }
 
 /* ---------- 计时训练页 ---------- */
@@ -1850,6 +2037,9 @@ function route(){
   if(h.startsWith("#/lesson/")){
     app.innerHTML = lessonPage(parseInt(h.split("/")[2]));
     document.querySelector('[data-route="home"]').classList.add("active");
+  }else if(h.startsWith("#/models")){
+    app.innerHTML = modelsPage();
+    document.querySelector('[data-route="models"]').classList.add("active");
   }else if(h.startsWith("#/timer")){
     timerCleanup();
     stopRec(true);
