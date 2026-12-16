@@ -157,13 +157,13 @@
   .topic-chip{padding:7px 14px; border-radius:999px; border:1px solid #fff; background:#ffffff94; font-size:13.5px; font-weight:700; color:var(--muted); cursor:pointer;}
   .topic-chip.on{background:var(--soft); border-color:var(--brand2); color:var(--purple2);}
   .topic-input{width:100%; margin-top:10px; padding:12px 15px; border:1px solid #d8cde7; border-radius:14px; font-size:14px; outline:none; background:#ffffff99;}
-  .ring-box{position:relative; width:230px; height:230px; margin:10px auto;}
-  .ring-box svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring-wrap{position:relative; width:230px; height:230px; margin:10px auto;}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
   .ring-bg{fill:none; stroke:#e9e3f2; stroke-width:11;}
   .ring-fg{fill:none; stroke:url(#tgrad); stroke-width:11; stroke-linecap:round;}
-  .ring-wrap,.ring-box.warn .ring-fg{stroke:#f0a13c;}
-  .ring-box.danger .ring-fg{stroke:var(--red);}
-  .ring-box.danger{animation:pulse .5s infinite alternate;}
+  .ring-wrap.warn .ring-fg{stroke:#f0a13c;}
+  .ring-wrap.danger .ring-fg{stroke:var(--red);}
+  .ring-wrap.danger{animation:pulse .5s infinite alternate;}
   @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.03);}}
   .t-time{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:50px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums;}
   .stages{display:flex; justify-content:center; gap:8px; margin:12px 0; flex-wrap:wrap;}
@@ -238,7 +238,7 @@
     .hero h1{font-size:clamp(28px,8.5vw,40px);}
     .lesson-head h1{font-size:24px;}
     .navlinks a{padding:9px 10px; font-size:12.5px;}
-    .ring-box{width:200px; height:200px;}
+    .ring-wrap{width:200px; height:200px;}
     .t-time{font-size:42px;}
   }
   @media (prefers-reduced-motion:no-preference){
