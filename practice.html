@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Lucy 口语练习场</title>
+<style>
+:root{
+  --ink:#1c2b33; --sub:#6b7f88;
+  --accent:#00b09b; --accent2:#96c93d;
+  --warn:#ff9f43; --bad:#ff6b6b; --blue:#3b8bd4;
+  --glass:rgba(255,255,255,.68); --glass-brd:rgba(255,255,255,.75);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#0b1620; color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+}
+/* 液态玻璃背景：流动渐变 + 光斑 */
+.bgfx{position:fixed;inset:0;z-index:-2;background:linear-gradient(150deg,#0f3443,#155069 30%,#0b7a6c 62%,#4a9c2d);background-size:200% 200%;animation:bgflow 16s ease infinite}
+@keyframes bgflow{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+.bgfx::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 18% 12%,rgba(255,255,255,.22),transparent 42%),
+  radial-gradient(circle at 85% 30%,rgba(150,201,61,.25),transparent 45%),
+  radial-gradient(circle at 50% 95%,rgba(0,176,155,.28),transparent 50%)}
+.wrap{max-width:540px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+
+/* ===== 玻璃拟态通用 ===== */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);
+  backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--glass-brd);
+  border-radius:26px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
+}
+
+/* ===== header ===== */
+header{display:flex;align-items:center;gap:10px;padding:6px 0 16px}
+header .logo{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.4));
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 #fff}
+header h1{font-size:20px;color:#fff;letter-spacing:1px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+header .back{margin-left:auto;color:#fff;font-size:13px;text-decoration:none;padding:8px 14px;border-radius:99px;touch-action:manipulation;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+header .back:active{background:rgba(255,255,255,.35)}
+
+/* ===== mode switch（玻璃分段控件） ===== */
+.mode-switch{display:flex;gap:4px;padding:5px;border-radius:99px;margin-bottom:16px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.mode-btn{flex:1;border:none;background:transparent;color:rgba(255,255,255,.85);padding:11px 0;border-radius:99px;font-size:14.5px;font-weight:700;cursor:pointer;transition:all .25s cubic-bezier(.3,1.4,.5,1);touch-action:manipulation;white-space:nowrap}
+.mode-btn.active{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+
+/* ===== stage ===== */
+.stage{padding:24px 18px 22px;position:relative;overflow:hidden}
+.mode{display:none}
+.mode.active{display:block;animation:pop .3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* ring */
+.ring-box{position:relative;width:186px;height:186px;margin:4px auto 12px}
+.ring-box svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(0,0,0,.07);stroke-width:11}
+.ring-fg{fill:none;stroke:url(#grad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .12s linear}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-size:50px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring-cap{font-size:12px;color:var(--sub);margin-top:4px}
+
+/* flip card（3D 翻牌） */
+.word-card{perspective:1000px;margin:2px auto 14px;max-width:340px}
+.word-inner{position:relative;min-height:158px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.35,1.25,.4,1)}
+.word-inner.flipped{transform:rotateY(180deg)}
+.wface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -8px 20px rgba(0,0,0,.04)}
+.wface.front{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(240,248,246,.85))}
+.wface.back{background:linear-gradient(160deg,rgba(232,251,245,.96),rgba(244,252,232,.94));transform:rotateY(180deg);border-color:rgba(0,176,155,.45)}
+.wface .mean{font-size:21px;font-weight:800;line-height:1.45}
+.wface .tip2{font-size:13px;color:var(--accent);font-weight:700;margin-top:2px}
+.wface .tip{font-size:12.5px;color:var(--sub)}
+.wface .ww{font-size:29px;font-weight:800;color:var(--accent)}
+.wface .pp{font-size:14px;color:var(--sub)}
+.wface .ee{font-size:13.5px;color:#33565e;margin-top:4px;line-height:1.5}
+.saybtn{border:none;background:rgba(0,176,155,.14);color:var(--accent);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;margin-top:4px;touch-action:manipulation}
+.saybtn:active{transform:scale(.9)}
+
+/* stats */
+.stat-row{display:flex;justify-content:center;gap:28px;margin-bottom:14px}
+.stat{text-align:center}
+.stat b{font-size:23px;display:block;font-weight:800}
+.stat span{font-size:11.5px;color:var(--sub)}
+
+/* buttons 玻璃药丸 */
+.btn{border:none;border-radius:99px;padding:14px 26px;font-size:15.5px;font-weight:800;cursor:pointer;transition:transform .12s;touch-action:manipulation;min-height:50px}
+.btn:active{transform:scale(.94)}
+.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:100%;box-shadow:0 6px 18px rgba(0,176,155,.45), inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff}
+.btn-good{background:linear-gradient(135deg,#00b09b,#00d2a8);color:#fff;flex:1;box-shadow:0 4px 12px rgba(0,176,155,.4)}
+.btn-bad{background:linear-gradient(135deg,#ff8a5c,#ff6b6b);color:#fff;flex:1;box-shadow:0 4px 12px rgba(255,107,107,.4)}
+.btn-row{display:flex;gap:10px;margin-top:6px}
+
+/* topic */
+.topic-card{border-radius:18px;padding:20px 16px;text-align:center;margin-bottom:10px;
+  background:linear-gradient(150deg,rgba(244,249,255,.9),rgba(238,251,246,.9));border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff}
+.topic-card .tt{font-size:20px;font-weight:800;line-height:1.5}
+.topic-card .ref{display:inline-block;margin-top:8px;font-size:11.5px;background:rgba(59,139,212,.15);color:var(--blue);padding:3px 12px;border-radius:99px;font-weight:700}
+
+/* hints */
+.hint-zone{min-height:96px;margin:14px 0;display:flex;flex-direction:column;gap:8px}
+.hint-chip{display:flex;gap:8px;align-items:flex-start;border-radius:14px;padding:9px 13px;font-size:13.5px;animation:slideIn .3s ease;
+  background:rgba(255,248,236,.85);border:1px solid rgba(255,225,179,.9);box-shadow:0 2px 8px rgba(0,0,0,.06), inset 0 1px 0 #fff}
+.hint-chip .tag{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--warn);padding:2px 8px;border-radius:99px;margin-top:1px}
+.hint-chip.sentence{background:rgba(238,247,255,.88);border-color:rgba(196,224,255,.9)}
+.hint-chip.sentence .tag{background:var(--blue)}
+.hint-chip .ex{color:var(--sub);font-size:11.5px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.hint-empty{color:var(--sub);font-size:12.5px;text-align:center;padding:14px 0}
+
+/* toast / modal / gear */
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:rgba(20,35,42,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;padding:12px 24px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .3s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(10,20,28,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.mask.show{display:flex}
+.modal{padding:24px 22px}
+.modal h2{font-size:17px;margin-bottom:12px}
+.modal label{font-size:12.5px;color:var(--sub);display:block;margin:12px 0 4px}
+.modal select,.modal input[type=range]{width:100%;padding:10px;border:1px solid #dfe6e8;border-radius:12px;font-size:14px;background:rgba(255,255,255,.8)}
+.gear{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;color:#fff;font-size:21px;cursor:pointer;z-index:40;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.gear:active{transform:scale(.9)}
+
+@media(max-width:380px){
+  .ring-box{width:158px;height:158px}
+  .ring-num{font-size:42px}
+  .wface .mean{font-size:18px}
+  .mode-btn{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+<div class="wrap">
+  <header>
+    <div class="logo">🎯</div>
+    <h1>Lucy 口语练习场</h1>
+    <a class="back" href="index.html">📒 笔记</a>
+  </header>
+
+  <div class="mode-switch">
+    <button class="mode-btn active" id="mb-word" onclick="setMode('word')">⚡ 闪电战</button>
+    <button class="mode-btn" id="mb-sentence" onclick="setMode('sentence')">📝 造句</button>
+    <button class="mode-btn" id="mb-topic" onclick="setMode('topic')">🎤 话题</button>
+  </div>
+
+  <!-- ===== 闪电战 / 造句 共用舞台 ===== -->
+  <section class="mode active" id="mode-word">
+    <div class="stage glass">
+      <div class="stat-row">
+        <div class="stat"><b id="st-right" style="color:var(--accent)">0</b><span>答对</span></div>
+        <div class="stat"><b id="st-streak" style="color:var(--warn)">🔥0</b><span>连击</span></div>
+        <div class="stat"><b id="st-total">0</b><span>总题数</span></div>
+      </div>
+
+      <div class="word-card" onclick="earlyReveal()" style="cursor:pointer;">
+        <div class="word-inner" id="word-inner">
+          <div class="wface front">
+            <div class="mean" id="w-mean">点「开始」<br>看中文，说出英文</div>
+            <div class="tip" id="w-tip">3 秒内说出口，点卡片提前翻面 ⚡</div>
+          </div>
+          <div class="wface back">
+            <div class="ww" id="w-word">?</div>
+            <div class="pp" id="w-pho">?</div>
+            <div class="ee" id="w-ex"></div>
+            <button class="saybtn" id="w-say" style="display:none" onclick="replayAudio()">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ring-box" id="w-ring" style="display:none; cursor:pointer;" onclick="earlyReveal()">
+        <svg width="186" height="186" viewBox="0 0 186 186">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00b09b"/><stop offset="100%" stop-color="#96c93d"/>
+          </linearGradient></defs>
+          <circle class="ring-bg" cx="93" cy="93" r="82"/>
+          <circle class="ring-fg" id="w-ringfg" cx="93" cy="93" r="82"/>
+        </svg>
+        <div class="ring-label"><div class="ring-num" id="w-num">3</div><div class="ring-cap" id="w-cap">秒</div></div>
+      </div>
+
+      <div class="btn-row" id="w-startrow">
+        <button class="btn btn-main" onclick="flashStart()">开始挑战</button>
+      </div>
+      <div class="btn-row" id="s-actions" style="display:none">
+        <button class="btn btn-main" style="flex:1" onclick="sentStart()">⏱ 开始计时</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="showExampleNow()">📖 课本原句</button>
+      </div>
+      <div class="btn-row" id="w-graderow" style="display:none">
+        <button class="btn btn-good" onclick="flashGrade(true)">✓ 我认识</button>
+        <button class="btn btn-bad" onclick="flashGrade(false)">✗ 还不熟</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 话题演讲 ===== -->
+  <section class="mode" id="mode-topic">
+    <div class="stage glass">
+      <div class="topic-card">
+        <div class="tt" id="t-text">点「换个话题」抽题</div>
+        <div class="ref" id="t-ref" style="display:none"></div>
+      </div>
+
+      <div class="ring-box" id="t-ring">
+        <svg width="186" height="186" viewBox="0 0 186 186">
+          <circle class="ring-bg" cx="93" cy="93" r="82"/>
+          <circle class="ring-fg" id="t-ringfg" cx="93" cy="93" r="82" style="stroke-dashoffset:0"/>
+        </svg>
+        <div class="ring-label"><div class="ring-num" id="t-num">60</div><div class="ring-cap">秒</div></div>
+      </div>
+
+      <div class="hint-zone" id="t-hints">
+        <div class="hint-empty">开口 10 秒后，学过的副词和句式会陆续出现——<br>预感下一句要这么接，就不会卡壳</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-main" id="t-start" onclick="topicStart()" disabled>🎤 开始说话</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-ghost" onclick="topicHint()">💡 我要提示</button>
+        <button class="btn btn-ghost" onclick="topicNext()">🔄 换个话题</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="gear" onclick="document.getElementById('mask').classList.add('show')">⚙</button>
+<div class="mask" id="mask" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal glass">
+    <h2>⚙ 声音设置</h2>
+    <label>发音声音（💃 为推荐女声）</label>
+    <select id="v-sel" onchange="saveV()"><option>加载中…</option></select>
+    <label>语速：<span id="v-rateval">0.9</span></label>
+    <input type="range" id="v-rate" min="0.5" max="1.2" step="0.1" value="0.9" oninput="document.getElementById('v-rateval').textContent=this.value;saveV()">
+    <div style="margin-top:16px"><button class="btn btn-main" onclick="document.getElementById('mask').classList.remove('show')">完成</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 语音引擎 ================= */
+let VOICES=[];
+const FEM=['female','samantha','zira','victoria','karen','moira','tessa','fiona','aria','jenny','susan','ava','serena','kate','google uk english female'];
+const MAL=['male','daniel','alex','fred','george','thomas','arthur','aaron','guy','james','david'];
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  VOICES=speechSynthesis.getVoices();
+  const sel=document.getElementById('v-sel'); const saved=localStorage.getItem('lucy_voice');
+  const en=VOICES.filter(v=>v.lang.toLowerCase().startsWith('en')); if(!en.length) return;
+  const sc=v=>{const n=v.name.toLowerCase(); if(FEM.some(h=>n.includes(h)))return 0; if(MAL.some(h=>n.includes(h)))return 2; return 1;};
+  en.sort((a,b)=>sc(a)-sc(b)); sel.innerHTML='';
+  en.forEach(v=>{const o=document.createElement('option'); o.value=v.name; o.textContent=(sc(v)===0?'💃 ':'   ')+v.name; sel.appendChild(o); if(saved&&v.name===saved)sel.value=v.name;});
+  if(!sel.value) sel.selectedIndex=0;
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function getV(){ const n=document.getElementById('v-sel').value; return VOICES.find(v=>v.name===n)||VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en')); }
+function saveV(){ localStorage.setItem('lucy_voice',document.getElementById('v-sel').value); localStorage.setItem('lucy_rate',document.getElementById('v-rate').value); }
+(function(){ const r=localStorage.getItem('lucy_rate'); if(r){document.getElementById('v-rate').value=r; document.getElementById('v-rateval').textContent=r;} })();
+let lastAudio="";
+function tts(text){
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持语音'); return; }
+  lastAudio=text;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=getV(); if(v)u.voice=v;
+  u.lang='en-US'; u.rate=parseFloat(localStorage.getItem('lucy_rate')||0.9);
+  speechSynthesis.speak(u);
+}
+function replayAudio(){ if(lastAudio) tts(lastAudio); }
+let toastTimer=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1600); }
+
+/* ================= 数据（来自 Lucy 课堂笔记） ================= */
+const WORDS = [
+ {
+  "w": "almost",
+  "p": "/ˈɔːlməʊst/",
+  "m": "adv. 差不多",
+  "e": "I stayed at home almost all day."
+ },
+ {
+  "w": "theatre",
+  "p": "/ˈθɪətə/",
+  "m": "n. 剧院，剧场",
+  "e": "Last week I went to the theatre."
+ },
+ {
+  "w": "business",
+  "p": "/ˈbɪznəs/",
+  "m": "n. 业务；事情",
+  "e": "It's none of your business."
+ },
+ {
+  "w": "attention",
+  "p": "/əˈtenʃn/",
+  "m": "n. 注意",
+  "e": "They did not pay any attention."
+ },
+ {
+  "w": "private",
+  "p": "/ˈpraɪvət/",
+  "m": "adj. 私人的",
+  "e": "This is a private conversation."
+ },
+ {
+  "w": "angrily",
+  "p": "/ˈæŋɡrəli/",
+  "m": "adv. 生气地",
+  "e": "I can't hear a word, I said angrily."
+ },
+ {
+  "w": "rudely",
+  "p": "/ˈruːdli/",
+  "m": "adv. 粗鲁地",
+  "e": "The young man said rudely."
+ },
+ {
+  "w": "actor",
+  "p": "/ˈæktə/",
+  "m": "n. 演员",
+  "e": "I could not hear the actors."
+ },
+ {
+  "w": "bear",
+  "p": "/beə/",
+  "m": "v. 承受",
+  "e": "In the end I could not bear it."
+ },
+ {
+  "w": "article",
+  "p": "/ˈɑːtɪkl/",
+  "m": "n. 文章",
+  "e": "What did you learn from this article?"
+ },
+ {
+  "w": "style",
+  "p": "/staɪl/",
+  "m": "n. 风格",
+  "e": "Which music style do you like the most?"
+ },
+ {
+  "w": "leader",
+  "p": "/ˈliːdə/",
+  "m": "n. 领导；负责人",
+  "e": "Who is your project leader?"
+ },
+ {
+  "w": "stay",
+  "p": "/steɪ/",
+  "m": "v. 待；停留",
+  "e": "How long will you stay?"
+ },
+ {
+  "w": "spicy",
+  "p": "/ˈspaɪsi/",
+  "m": "adj. 辣的",
+  "e": "I like spicy food."
+ },
+ {
+  "w": "wake up",
+  "p": "/weɪk ʌp/",
+  "m": "phr. 醒来",
+  "e": "When do you want to wake up?"
+ },
+ {
+  "w": "get up",
+  "p": "/ɡet ʌp/",
+  "m": "phr. 起床",
+  "e": "I usually get up at six o'clock."
+ },
+ {
+  "w": "salary",
+  "p": "/ˈsæləri/",
+  "m": "n. 薪水，工资",
+  "e": "He gets a good salary."
+ },
+ {
+  "w": "borrow",
+  "p": "/ˈbɒrəʊ/",
+  "m": "v. 借（借入）",
+  "e": "He always borrowed money from his friends."
+ },
+ {
+  "w": "lend",
+  "p": "/lend/",
+  "m": "v. 借（借出）",
+  "e": "I asked him to lend me 20 pounds."
+ },
+ {
+  "w": "immediately",
+  "p": "/ɪˈmiːdiətli/",
+  "m": "adv. 立刻，马上",
+  "e": "He gave me the money immediately."
+ },
+ {
+  "w": "restaurant",
+  "p": "/ˈrestrɒnt/",
+  "m": "n. 餐厅",
+  "e": "I was having dinner at a restaurant."
+ },
+ {
+  "w": "subway",
+  "p": "/ˈsʌbweɪ/",
+  "m": "n. 地铁",
+  "e": "Could you come to the subway station a little earlier?"
+ },
+ {
+  "w": "autumn",
+  "p": "/ˈɔːtəm/",
+  "m": "n. 秋天",
+  "e": "The Mid-Autumn Festival is in autumn."
+ },
+ {
+  "w": "festival",
+  "p": "/ˈfestɪvl/",
+  "m": "n. 节日",
+  "e": "Happy Mid-Autumn Festival!"
+ },
+ {
+  "w": "grocery",
+  "p": "/ˈɡrəʊsəri/",
+  "m": "n. 食品杂货",
+  "e": "Would you like to buy some groceries after work?"
+ },
+ {
+  "w": "uncomfortable",
+  "p": "/ʌnˈkʌmftəbl/",
+  "m": "adj. 不舒服的",
+  "e": "I feel uncomfortable today."
+ },
+ {
+  "w": "homework",
+  "p": "/ˈhəʊmwɜːk/",
+  "m": "n. 家庭作业",
+  "e": "Can I stay a little longer when I finish my homework?"
+ },
+ {
+  "w": "take a walk",
+  "p": "/teɪk ə wɔːk/",
+  "m": "phr. 散步",
+  "e": "Will you take a walk with me in the park?"
+ },
+ {
+  "w": "chemistry",
+  "p": "/ˈkemɪstri/",
+  "m": "n. 化学",
+  "e": "Let me introduce chemistry."
+ },
+ {
+  "w": "science",
+  "p": "/ˈsaɪəns/",
+  "m": "n. 科学",
+  "e": "Chemistry is a science."
+ },
+ {
+  "w": "introduce",
+  "p": "/ɪntrəˈdjuːs/",
+  "m": "v. 介绍",
+  "e": "Let me introduce myself."
+ },
+ {
+  "w": "reaction",
+  "p": "/riˈækʃn/",
+  "m": "n. 反应",
+  "e": "There are chemical reactions in the pot."
+ },
+ {
+  "w": "pot",
+  "p": "/pɒt/",
+  "m": "n. 锅",
+  "e": "There are chemical reactions in the pot."
+ },
+ {
+  "w": "soap",
+  "p": "/səʊp/",
+  "m": "n. 肥皂",
+  "e": "We wash our hands with soap."
+ },
+ {
+  "w": "holiday",
+  "p": "/ˈhɒlədeɪ/",
+  "m": "n. 假期",
+  "e": "What did you do during the holiday?"
+ },
+ {
+  "w": "photo",
+  "p": "/ˈfəʊtəʊ/",
+  "m": "n. 照片",
+  "e": "How many photos did you take?"
+ },
+ {
+  "w": "travel",
+  "p": "/ˈtrævl/",
+  "m": "v. 旅行",
+  "e": "Did you stay at home or go traveling?"
+ },
+ {
+  "w": "usually",
+  "p": "/ˈjuːʒuəli/",
+  "m": "adv. 通常",
+  "e": "I am usually very busy at work."
+ },
+ {
+  "w": "job",
+  "p": "/dʒɒb/",
+  "m": "n. 工作",
+  "e": "I really love my job."
+ },
+ {
+  "w": "trip",
+  "p": "/trɪp/",
+  "m": "n. 旅行；出行",
+  "e": "How was your holiday trip?"
+ },
+ {
+  "w": "annual",
+  "p": "/ˈænjuəl/",
+  "m": "adj. 每年的",
+  "e": "This is an annual report."
+ },
+ {
+  "w": "anniversary",
+  "p": "/ˌænɪˈvɜːsəri/",
+  "m": "n. 周年纪念日",
+  "e": "Happy anniversary!"
+ },
+ {
+  "w": "retirement",
+  "p": "/rɪˈtaɪəmənt/",
+  "m": "n. 退休",
+  "e": "It has an average retirement pension."
+ },
+ {
+  "w": "pension",
+  "p": "/ˈpenʃn/",
+  "m": "n. 退休金",
+  "e": "The average retirement pension is in the report."
+ },
+ {
+  "w": "average",
+  "p": "/ˈævərɪdʒ/",
+  "m": "adj. 平均的",
+  "e": "It has an average retirement pension."
+ },
+ {
+  "w": "haunted",
+  "p": "/ˈhɔːntɪd/",
+  "m": "adj. 闹鬼的",
+  "e": "He is going to sell the house because it is haunted."
+ },
+ {
+  "w": "recently",
+  "p": "/ˈriːsntli/",
+  "m": "adv. 最近",
+  "e": "I bought an annual report recently."
+ },
+ {
+  "w": "noise",
+  "p": "/nɔɪz/",
+  "m": "n. 噪音，声音",
+  "e": "He heard a strange noise."
+ },
+ {
+  "w": "hydrogen",
+  "p": "/ˈhaɪdrədʒən/",
+  "m": "n. 氢",
+  "e": "Water is made of hydrogen and oxygen."
+ },
+ {
+  "w": "oxygen",
+  "p": "/ˈɒksɪdʒən/",
+  "m": "n. 氧",
+  "e": "Water is made of hydrogen and oxygen."
+ },
+ {
+  "w": "sodium",
+  "p": "/ˈsəʊdiəm/",
+  "m": "n. 钠",
+  "e": "Salt is made of sodium and chlorine."
+ },
+ {
+  "w": "chlorine",
+  "p": "/ˈklɔːriːn/",
+  "m": "n. 氯",
+  "e": "Salt is made of sodium and chlorine."
+ },
+ {
+  "w": "experiment",
+  "p": "/ɪkˈsperɪmənt/",
+  "m": "n. 实验",
+  "e": "I did experiments in the lab."
+ },
+ {
+  "w": "major",
+  "p": "/ˈmeɪdʒə/",
+  "m": "n. 专业",
+  "e": "This is my major."
+ },
+ {
+  "w": "medicine",
+  "p": "/ˈmedɪsn/",
+  "m": "n. 药物",
+  "e": "It can help us make medicine."
+ },
+ {
+  "w": "environment",
+  "p": "/ɪnˈvaɪrənmənt/",
+  "m": "n. 环境",
+  "e": "It can also protect the environment."
+ },
+ {
+  "w": "furniture",
+  "p": "/ˈfɜːnɪtʃə/",
+  "m": "n. 家具",
+  "e": "The doors had been blocked by furniture."
+ },
+ {
+  "w": "suggest",
+  "p": "/səˈdʒest/",
+  "m": "v. 建议",
+  "e": "I suggested that some villagers might have come in."
+ },
+ {
+  "w": "accept",
+  "p": "/əkˈsept/",
+  "m": "v. 接受",
+  "e": "The villagers will not accept the pub."
+ },
+ {
+  "w": "villager",
+  "p": "/ˈvɪlɪdʒə/",
+  "m": "n. 村民",
+  "e": "The villagers will not accept the pub."
+ },
+ {
+  "w": "photographer",
+  "p": "/fəˈtɒɡrəfə/",
+  "m": "n. 摄影师",
+  "e": "I asked a photographer out."
+ },
+ {
+  "w": "seaside",
+  "p": "/ˈsiːsaɪd/",
+  "m": "n. 海边",
+  "e": "We went to the seaside and took photos."
+ },
+ {
+  "w": "beach",
+  "p": "/biːtʃ/",
+  "m": "n. 海滩",
+  "e": "Do you know where the best beach in Shenzhen is?"
+ },
+ {
+  "w": "stranger",
+  "p": "/ˈstreɪndʒə/",
+  "m": "n. 陌生人",
+  "e": "She was a stranger, but we had a great time."
+ },
+ {
+  "w": "meaningful",
+  "p": "/ˈmiːnɪŋfl/",
+  "m": "adj. 有意义的",
+  "e": "It was a meaningful trip."
+ },
+ {
+  "w": "boring",
+  "p": "/ˈbɔːrɪŋ/",
+  "m": "adj. 无聊的",
+  "e": "I felt very bored a few days ago."
+ },
+ {
+  "w": "actually",
+  "p": "/ˈæktʃuəli/",
+  "m": "adv. 事实上",
+  "e": "Actually, I don't know her before."
+ },
+ {
+  "w": "drive",
+  "p": "/draɪv/",
+  "m": "v. 开车",
+  "e": "I drive my car to another city for my work."
+ },
+ {
+  "w": "breakfast",
+  "p": "/ˈbrekfəst/",
+  "m": "n. 早餐",
+  "e": "Today I got up early and had breakfast."
+ },
+ {
+  "w": "lately",
+  "p": "/ˈleɪtli/",
+  "m": "adv. 最近",
+  "e": "Lately, I have been very busy."
+ },
+ {
+  "w": "massage",
+  "p": "/ˈmɑːsɑːʒ/",
+  "m": "n. 按摩",
+  "e": "I went shopping and had a massage."
+ },
+ {
+  "w": "sale",
+  "p": "/seɪl/",
+  "m": "n. 出售，售卖",
+  "e": "The house is up for sale."
+ },
+ {
+  "w": "famous",
+  "p": "/ˈfeɪməs/",
+  "m": "adj. 著名的",
+  "e": "Andy Lau is famous for forty years."
+ },
+ {
+  "w": "succeed",
+  "p": "/səkˈsiːd/",
+  "m": "v. 成功",
+  "e": "A person who never gives up will succeed."
+ },
+ {
+  "w": "give up",
+  "p": "/ɡɪv ʌp/",
+  "m": "phr. 放弃",
+  "e": "Never give up!"
+ },
+ {
+  "w": "racing",
+  "p": "/ˈreɪsɪŋ/",
+  "m": "n. 竞赛",
+  "e": "Tourists are fond of horse racing."
+ },
+ {
+  "w": "tourist",
+  "p": "/ˈtʊərɪst/",
+  "m": "n. 游客",
+  "e": "Tourists who come to Hong Kong like racing."
+ },
+ {
+  "w": "favorite",
+  "p": "/ˈfeɪvərɪt/",
+  "m": "adj. 最喜欢的",
+  "e": "Here is my favorite movie."
+ },
+ {
+  "w": "star",
+  "p": "/stɑː/",
+  "m": "n. 明星",
+  "e": "I want to learn about Hong Kong stars."
+ },
+ {
+  "w": "movie",
+  "p": "/ˈmuːvi/",
+  "m": "n. 电影",
+  "e": "This is the movie I really like."
+ },
+ {
+  "w": "still",
+  "p": "/stɪl/",
+  "m": "adv. 仍然",
+  "e": "He is over sixty, but he still works very hard."
+ },
+ {
+  "w": "everyone",
+  "p": "/ˈevriwʌn/",
+  "m": "pron. 每个人",
+  "e": "Everyone likes him."
+ },
+ {
+  "w": "involve",
+  "p": "/ɪnˈvɒlv/",
+  "m": "v. 包含，涉及",
+  "e": "Tomorrow's plan involves going to a coffee bar."
+ },
+ {
+  "w": "childhood",
+  "p": "/ˈtʃaɪldhʊd/",
+  "m": "n. 童年",
+  "e": "When I listen to this song, I think of my childhood."
+ },
+ {
+  "w": "tough",
+  "p": "/tʌf/",
+  "m": "adj. 辛苦的，艰难的",
+  "e": "Although life is tough, let's work hard together."
+ },
+ {
+  "w": "although",
+  "p": "/ˈɔːlðəʊ/",
+  "m": "conj. 虽然，尽管",
+  "e": "Although AI is famous, it is impossible to take my job."
+ },
+ {
+  "w": "accident",
+  "p": "/ˈæksɪdənt/",
+  "m": "n. 事故",
+  "e": "There may be an accident at my working time."
+ },
+ {
+  "w": "hurt",
+  "p": "/hɜːt/",
+  "m": "v. 受伤",
+  "e": "Someone gets hurt in the accident."
+ },
+ {
+  "w": "responsibility",
+  "p": "/rɪˌspɒnsəˈbɪləti/",
+  "m": "n. 责任",
+  "e": "My leader needs a person to take responsibility."
+ },
+ {
+  "w": "revolutionary",
+  "p": "/ˌrevəˈluːʃənri/",
+  "m": "adj. 革命性的",
+  "e": "AI is famous and revolutionary."
+ },
+ {
+  "w": "permanent",
+  "p": "/ˈpɜːmənənt/",
+  "m": "adj. 永久的",
+  "e": "My job is permanent, not temporary."
+ },
+ {
+  "w": "impossible",
+  "p": "/ɪmˈpɒsəbl/",
+  "m": "adj. 不可能的",
+  "e": "It is impossible to take my job."
+ },
+ {
+  "w": "pick up",
+  "p": "/pɪk ʌp/",
+  "m": "phr. 接（人）",
+  "e": "I will pick him up at the station."
+ },
+ {
+  "w": "discuss",
+  "p": "/dɪˈskʌs/",
+  "m": "v. 讨论",
+  "e": "When we discuss some topics, we can share our thoughts."
+ },
+ {
+  "w": "topic",
+  "p": "/ˈtɒpɪk/",
+  "m": "n. 话题（可数）",
+  "e": "We have so many topics to talk about."
+ },
+ {
+  "w": "thought",
+  "p": "/θɔːt/",
+  "m": "n. 想法",
+  "e": "We can freely share our thoughts."
+ },
+ {
+  "w": "share",
+  "p": "/ʃeə/",
+  "m": "v. 分享",
+  "e": "She shared her photos with me."
+ },
+ {
+  "w": "directly",
+  "p": "/dəˈrektli/",
+  "m": "adv. 直接地",
+  "e": "I can speak directly if I don't like something."
+ },
+ {
+  "w": "accordingly",
+  "p": "/əˈkɔːdɪŋli/",
+  "m": "adv. 相应地",
+  "e": "He will change accordingly."
+ },
+ {
+  "w": "precious",
+  "p": "/ˈpreʃəs/",
+  "m": "adj. 珍贵的",
+  "e": "Our friendship is very precious."
+ },
+ {
+  "w": "each other",
+  "p": "/iːtʃ ˈʌðə/",
+  "m": "phr. 互相，彼此",
+  "e": "We have known each other for four years."
+ },
+ {
+  "w": "match",
+  "p": "/mætʃ/",
+  "m": "n. 般配的人，匹配",
+  "e": "We are a good match."
+ },
+ {
+  "w": "traditional",
+  "p": "/trəˈdɪʃənl/",
+  "m": "adj. 传统的",
+  "e": "Traditional Chinese Medicine (TCM)"
+ },
+ {
+  "w": "quality",
+  "p": "/ˈkwɒləti/",
+  "m": "n. 品质",
+  "e": "The most valued quality in friendship."
+ },
+ {
+  "w": "value",
+  "p": "/ˈvæljuː/",
+  "m": "v. 看重，珍视",
+  "e": "I value honesty most in friendship."
+ },
+ {
+  "w": "decision",
+  "p": "/dɪˈsɪʒn/",
+  "m": "n. 决定",
+  "e": "We have the same feelings and the same decisions."
+ },
+ {
+  "w": "opinion",
+  "p": "/əˈpɪnjən/",
+  "m": "n. 意见，看法",
+  "e": "We will easily have different opinions."
+ },
+ {
+  "w": "stable",
+  "p": "/ˈsteɪbl/",
+  "m": "adj. 稳定的",
+  "e": "Our friendship won't be stable."
+ },
+ {
+  "w": "proper",
+  "p": "/ˈprɒpə/",
+  "m": "adj. 合适的，恰当的",
+  "e": "If I feel it's not proper, I will point it out."
+ },
+ {
+  "w": "point out",
+  "p": "/pɔɪnt aʊt/",
+  "m": "phr. 指出",
+  "e": "I will point it out."
+ },
+ {
+  "w": "close friend",
+  "p": "/kləʊz frend/",
+  "m": "phr. 亲近的朋友",
+  "e": "If she is my close friend…"
+ },
+ {
+  "w": "drift apart",
+  "p": "/drɪft əˈpɑːt/",
+  "m": "phr. 渐行渐远",
+  "e": "If she doesn't, we will drift apart."
+ },
+ {
+  "w": "charge",
+  "p": "/tʃɑːdʒ/",
+  "m": "v. 充电",
+  "e": "I charged my car."
+ },
+ {
+  "w": "effective",
+  "p": "/ɪˈfektɪv/",
+  "m": "adj. 有效的",
+  "e": "We should find an effective method."
+ },
+ {
+  "w": "fantastic",
+  "p": "/fænˈtæstɪk/",
+  "m": "adj. 极好的",
+  "e": "I got a fantastic idea."
+ },
+ {
+  "w": "method",
+  "p": "/ˈmeθəd/",
+  "m": "n. 方法",
+  "e": "an effective method to learn English"
+ },
+ {
+  "w": "improve",
+  "p": "/ɪmˈpruːv/",
+  "m": "v. 提高，改善",
+  "e": "I want to improve my English."
+ },
+ {
+  "w": "recharge",
+  "p": "/ˌriːˈtʃɑːdʒ/",
+  "m": "v. 恢复精力",
+  "e": "Having a rest can make me recharge."
+ },
+ {
+  "w": "efficiency",
+  "p": "/ɪˈfɪʃnsi/",
+  "m": "n. 效率",
+  "e": "Our efficiency will drop."
+ },
+ {
+  "w": "drop",
+  "p": "/drɒp/",
+  "m": "v. 下降",
+  "e": "The efficiency drops without rest."
+ },
+ {
+  "w": "cycle",
+  "p": "/ˈsaɪkl/",
+  "m": "n. 循环",
+  "e": "It turns into a vicious cycle."
+ },
+ {
+  "w": "vicious",
+  "p": "/ˈvɪʃəs/",
+  "m": "adj. 恶性的",
+  "e": "a vicious cycle 恶性循环"
+ },
+ {
+  "w": "come across",
+  "p": "/kʌm əˈkrɒs/",
+  "m": "phr. 遇到，看到",
+  "e": "When we come across interesting parts, we can discuss them."
+ },
+ {
+  "w": "lonely",
+  "p": "/ˈləʊnli/",
+  "m": "adj. 孤独的",
+  "e": "It can feel lonely."
+ },
+ {
+  "w": "necessary",
+  "p": "/ˈnesəsəri/",
+  "m": "adj. 必要的",
+  "e": "I think it's necessary to keep in touch with old friends."
+ },
+ {
+  "w": "keep in touch",
+  "p": "/kiːp ɪn tʌtʃ/",
+  "m": "phr. 保持联系",
+  "e": "Keep in touch with my old friends."
+ },
+ {
+  "w": "tend",
+  "p": "/tend/",
+  "m": "v. 倾向于",
+  "e": "They tend to be more accepting than new friends."
+ },
+ {
+  "w": "accepting",
+  "p": "/əkˈseptɪŋ/",
+  "m": "adj. 包容的",
+  "e": "Old friends tend to be more accepting."
+ },
+ {
+  "w": "willing",
+  "p": "/ˈwɪlɪŋ/",
+  "m": "adj. 愿意的",
+  "e": "They are willing to listen to my ideas."
+ },
+ {
+  "w": "process",
+  "p": "/ˈprəʊses/",
+  "m": "n. 过程",
+  "e": "During this process, we can be ourselves."
+ },
+ {
+  "w": "develop",
+  "p": "/dɪˈveləp/",
+  "m": "v. 发展",
+  "e": "Develop a deeper friendship."
+ },
+ {
+  "w": "starve",
+  "p": "/stɑːv/",
+  "m": "v. 挨饿，饿死",
+  "e": "Many people don't have enough food and even starve to death."
+ },
+ {
+  "w": "even",
+  "p": "/ˈiːvn/",
+  "m": "adv. 甚至",
+  "e": "We can eat well and even waste food."
+ },
+ {
+  "w": "skill",
+  "p": "/skɪl/",
+  "m": "n. 技能",
+  "e": "Describe a skill you want to learn."
+ },
+ {
+  "w": "confident",
+  "p": "/ˈkɒnfɪdənt/",
+  "m": "adj. 自信的",
+  "e": "They are very confident in KTV."
+ },
+ {
+  "w": "whenever",
+  "p": "/wenˈevə/",
+  "m": "conj. 无论什么时候",
+  "e": "Whenever I go to bed too late…"
+ },
+ {
+  "w": "healthy",
+  "p": "/ˈhelθi/",
+  "m": "adj. 健康的",
+  "e": "Something you do to keep healthy."
+ },
+ {
+  "w": "relaxed",
+  "p": "/rɪˈlækst/",
+  "m": "adj. 放松的",
+  "e": "When I stay with my old friends, I feel relaxed."
+ },
+ {
+  "w": "fluency",
+  "p": "/ˈfluːənsi/",
+  "m": "n. 流利度",
+  "e": "Today we practiced fluency with a timer."
+ },
+ {
+  "w": "manage",
+  "p": "/ˈmænɪdʒ/",
+  "m": "v. 管理，掌控",
+  "e": "Is it easy for you to manage your time?"
+ },
+ {
+  "w": "cancel",
+  "p": "/ˈkænsl/",
+  "m": "v. 取消",
+  "e": "What if your plan gets cancelled?"
+ },
+ {
+  "w": "unexpected",
+  "p": "/ˌʌnɪkˈspektɪd/",
+  "m": "adj. 预料之外的",
+  "e": "There are always unexpected things."
+ },
+ {
+  "w": "stick to",
+  "p": "/stɪk tuː/",
+  "m": "phr. 坚持",
+  "e": "Is it important to stick to plans?"
+ },
+ {
+  "w": "involve",
+  "p": "/ɪnˈvɒlv/",
+  "m": "v. 包含，涉及",
+  "e": "The plan involves two persons."
+ },
+ {
+  "w": "solve",
+  "p": "/sɒlv/",
+  "m": "v. 解决",
+  "e": "Find a balanced way to solve the problem."
+ },
+ {
+  "w": "personality",
+  "p": "/ˌpɜːsəˈnæləti/",
+  "m": "n. 性格",
+  "e": "It's related to personality, not age."
+ },
+ {
+  "w": "goal",
+  "p": "/ɡəʊl/",
+  "m": "n. 目标",
+  "e": "It gives me a clear goal."
+ },
+ {
+  "w": "motivation",
+  "p": "/ˌməʊtɪˈveɪʃn/",
+  "m": "n. 动力",
+  "e": "It gives me motivation to keep going."
+ },
+ {
+  "w": "direction",
+  "p": "/dəˈrekʃn/",
+  "m": "n. 方向",
+  "e": "A sense of direction 方向感"
+ },
+ {
+  "w": "reach",
+  "p": "/riːtʃ/",
+  "m": "v. 达到",
+  "e": "Keep going and reach our goals."
+ },
+ {
+  "w": "give up",
+  "p": "/ɡɪv ʌp/",
+  "m": "phr. 放弃",
+  "e": "Someone has give-up thoughts."
+ },
+ {
+  "w": "fail",
+  "p": "/feɪl/",
+  "m": "v. 失败",
+  "e": "This will make the plan fail."
+ },
+ {
+  "w": "conversation",
+  "p": "/ˌkɒnvəˈseɪʃn/",
+  "m": "n. 交谈",
+  "e": "Meet together and have a conversation."
+ },
+ {
+  "w": "sense",
+  "p": "/sens/",
+  "m": "n. 感觉，意识",
+  "e": "A sense of direction."
+ },
+ {
+  "w": "reason",
+  "p": "/ˈriːzn/",
+  "m": "n. 原因",
+  "e": "One of the reasons that will make the plan fail."
+ },
+ {
+  "w": "already",
+  "p": "/ɔːlˈredi/",
+  "m": "adv. 已经",
+  "e": "I have already finished my work."
+ },
+ {
+  "w": "depend",
+  "p": "/dɪˈpend/",
+  "m": "v. 取决于",
+  "e": "It depends. If it rains, I take the bus."
+ },
+ {
+  "w": "sound",
+  "p": "/saʊnd/",
+  "m": "v. 听起来",
+  "e": "You sound very hurry."
+ },
+ {
+  "w": "couple",
+  "p": "/ˈkʌpl/",
+  "m": "n. 两个，几个",
+  "e": "Go to the toilet for a couple of times."
+ },
+ {
+  "w": "local",
+  "p": "/ˈləʊkl/",
+  "m": "adj. 当地的",
+  "e": "I am a local Cantonese person."
+ },
+ {
+  "w": "Cantonese",
+  "p": "/ˌkæntəˈniːz/",
+  "m": "n./adj. 广东人（的）",
+  "e": "Local Cantonese people."
+ },
+ {
+  "w": "translate",
+  "p": "/trænzˈleɪt/",
+  "m": "v. 翻译",
+  "e": "I need to translate for my colleagues."
+ },
+ {
+  "w": "colleague",
+  "p": "/ˈkɒliːɡ/",
+  "m": "n. 同事",
+  "e": "My colleagues can't speak English."
+ },
+ {
+  "w": "customer",
+  "p": "/ˈkʌstəmə/",
+  "m": "n. 客户",
+  "e": "Explain the details to the customer."
+ },
+ {
+  "w": "industry",
+  "p": "/ˈɪndəstri/",
+  "m": "n. 行业",
+  "e": "What kind of industry are you working on?"
+ },
+ {
+  "w": "relationship",
+  "p": "/rɪˈleɪʃnʃɪp/",
+  "m": "n. （感情）关系",
+  "e": "What is the most important thing in a relationship?"
+ },
+ {
+  "w": "sunshine",
+  "p": "/ˈsʌnʃaɪn/",
+  "m": "n. 阳光",
+  "e": "Sunshine is very valued in Changsha."
+ },
+ {
+  "w": "forecast",
+  "p": "/ˈfɔːkɑːst/",
+  "m": "n./v. 预报",
+  "e": "The weather forecast says it will get hotter."
+ },
+ {
+  "w": "cloudy",
+  "p": "/ˈklaʊdi/",
+  "m": "adj. 多云的",
+  "e": "It's cloudy and wet in Changsha."
+ },
+ {
+  "w": "attitude",
+  "p": "/ˈætɪtjuːd/",
+  "m": "n. 心态，态度",
+  "e": "My attitude helps me avoid anxiety."
+ },
+ {
+  "w": "avoid",
+  "p": "/əˈvɔɪd/",
+  "m": "v. 避免",
+  "e": "Avoid something that makes my life anxious."
+ },
+ {
+  "w": "anxious",
+  "p": "/ˈæŋkʃəs/",
+  "m": "adj. 焦虑的",
+  "e": "Don't be anxious about work."
+ },
+ {
+  "w": "privacy",
+  "p": "/ˈprɪvəsi/",
+  "m": "n. 隐私",
+  "e": "How do you balance privacy with your partner?"
+ },
+ {
+  "w": "openly",
+  "p": "/ˈəʊpənli/",
+  "m": "adv. 坦率地",
+  "e": "We should speak openly."
+ },
+ {
+  "w": "take a leave",
+  "p": "/teɪk ə liːv/",
+  "m": "phr. 请假",
+  "e": "I asked my leader to take a leave."
+ },
+ {
+  "w": "exciting",
+  "p": "/ɪkˈsaɪtɪŋ/",
+  "m": "adj. 令人兴奋的",
+  "e": "Today is so exciting!"
+ },
+ {
+  "w": "activity",
+  "p": "/ækˈtɪvəti/",
+  "m": "n. 活动",
+  "e": "I didn't go to the activity."
+ },
+ {
+  "w": "stressful",
+  "p": "/ˈstresfl/",
+  "m": "adj. 压力大的",
+  "e": "I felt very stressful."
+ },
+ {
+  "w": "surprise",
+  "p": "/səˈpraɪz/",
+  "m": "n. 惊讶",
+  "e": "To my surprise, she said yes."
+ },
+ {
+  "w": "challenge",
+  "p": "/ˈtʃælɪndʒ/",
+  "m": "n. 挑战",
+  "e": "It's a challenge for me."
+ },
+ {
+  "w": "regular",
+  "p": "/ˈreɡjələ/",
+  "m": "adj. 有规律的",
+  "e": "My life is very regular."
+ },
+ {
+  "w": "relax",
+  "p": "/rɪˈlæks/",
+  "m": "v. 放松",
+  "e": "I can have time to relax myself."
+ },
+ {
+  "w": "fantastic",
+  "p": "/fænˈtæstɪk/",
+  "m": "adj. 极好的",
+  "e": "I think the activity is fantastic."
+ },
+ {
+  "w": "surprised",
+  "p": "/səˈpraɪzd/",
+  "m": "adj. 感到惊讶的",
+  "e": "Today what you did makes me surprised."
+ },
+ {
+  "w": "economic",
+  "p": "/ˌiːkəˈnɒmɪk/",
+  "m": "adj. 经济的",
+  "e": "The economic environment is hard."
+ },
+ {
+  "w": "environment",
+  "p": "/ɪnˈvaɪrənmənt/",
+  "m": "n. 环境",
+  "e": "The economic environment."
+ },
+ {
+  "w": "grocery",
+  "p": "/ˈɡrəʊsəri/",
+  "m": "n. 杂货",
+  "e": "a grocery store 小卖部"
+ },
+ {
+  "w": "success",
+  "p": "/səkˈses/",
+  "m": "n. 成功",
+  "e": "Success takes time."
+ },
+ {
+  "w": "willing",
+  "p": "/ˈwɪlɪŋ/",
+  "m": "adj. 愿意的",
+  "e": "She is willing to help me."
+ },
+ {
+  "w": "prepare",
+  "p": "/prɪˈpeə/",
+  "m": "v. 准备",
+  "e": "I prepare a birthday surprise for you."
+ },
+ {
+  "w": "excited",
+  "p": "/ɪkˈsaɪtɪd/",
+  "m": "adj. 感到兴奋的",
+  "e": "Today I feel very excited."
+ },
+ {
+  "w": "common",
+  "p": "/ˈkɒmən/",
+  "m": "adj. 共同的；普遍的",
+  "e": "Don't you have any common sense?"
+ },
+ {
+  "w": "picnic",
+  "p": "/ˈpɪknɪk/",
+  "m": "n. 野餐",
+  "e": "We have a picnic on the weekend."
+ },
+ {
+  "w": "umbrella",
+  "p": "/ʌmˈbrelə/",
+  "m": "n. 雨伞",
+  "e": "Take an umbrella to school."
+ },
+ {
+  "w": "mess up",
+  "p": "/mes ʌp/",
+  "m": "phr. 搞砸，打乱",
+  "e": "The unexpected rain messed up our plan."
+ },
+ {
+  "w": "bakery",
+  "p": "/ˈbeɪkəri/",
+  "m": "n. 面包店",
+  "e": "I know the bread is very delicious in this bakery."
+ },
+ {
+  "w": "confront",
+  "p": "/kənˈfrʌnt/",
+  "m": "v. 对质，对峙",
+  "e": "I will confront with the people."
+ },
+ {
+  "w": "annoyed",
+  "p": "/əˈnɔɪd/",
+  "m": "adj. 恼火的，烦的",
+  "e": "Don't make yourself annoyed."
+ },
+ {
+  "w": "irritated",
+  "p": "/ˈɪrɪteɪtɪd/",
+  "m": "adj. 恼火的",
+  "e": "I was very irritated."
+ },
+ {
+  "w": "suddenly",
+  "p": "/ˈsʌdənli/",
+  "m": "adv. 突然地",
+  "e": "Suddenly I have a good thought."
+ },
+ {
+  "w": "opinion",
+  "p": "/əˈpɪnjən/",
+  "m": "n. 看法，意见",
+  "e": "What's your opinion about this new shirt?"
+ },
+ {
+  "w": "rely on",
+  "p": "/rɪˈlaɪ ɒn/",
+  "m": "phr. 依赖，依靠",
+  "e": "My grandpa relies on the fixed pension to live."
+ },
+ {
+  "w": "stadium",
+  "p": "/ˈsteɪdiəm/",
+  "m": "n. 体育场",
+  "e": "The car racing will be held on the stadium."
+ },
+ {
+  "w": "boxing",
+  "p": "/ˈbɒksɪŋ/",
+  "m": "n. 拳击",
+  "e": "I learn boxing to release my bad emotion."
+ },
+ {
+  "w": "emotion",
+  "p": "/ɪˈməʊʃn/",
+  "m": "n. 情绪",
+  "e": "A few days ago, my emotion was very terrible."
+ },
+ {
+  "w": "release",
+  "p": "/rɪˈliːs/",
+  "m": "v. 释放，疏解",
+  "e": "I learn boxing to release my bad emotion."
+ },
+ {
+  "w": "trainer",
+  "p": "/ˈtreɪnə/",
+  "m": "n. 教练",
+  "e": "I found a trainer immediately."
+ },
+ {
+  "w": "refresh",
+  "p": "/rɪˈfreʃ/",
+  "m": "v. 焕然一新",
+  "e": "It makes me feel refreshed."
+ },
+ {
+  "w": "adjust",
+  "p": "/əˈdʒʌst/",
+  "m": "v. 调整",
+  "e": "We have adjusted the plan accordingly."
+ },
+ {
+  "w": "notice",
+  "p": "/ˈnəʊtɪs/",
+  "m": "n. 通知",
+  "e": "We got the change notice."
+ },
+ {
+  "w": "process",
+  "p": "/ˈprəʊses/",
+  "m": "n. 过程",
+  "e": "During the study process, I feel refreshed."
+ }
+];
+const TOPICS = [
+ {
+  "t": "有必要和老朋友保持联系吗？",
+  "ref": "第11课 论证三段论"
+ },
+ {
+  "t": "描述你最好的朋友",
+  "ref": "第8课 成稿"
+ },
+ {
+  "t": "AI 会取代你的工作吗？",
+  "ref": "第7课 演讲"
+ },
+ {
+  "t": "介绍化学（背诵稿）",
+  "ref": "第4课"
+ },
+ {
+  "t": "你想学习的一项技能",
+  "ref": "第12课 唱歌"
+ },
+ {
+  "t": "你如何保持健康？",
+  "ref": "第12课 睡够"
+ },
+ {
+  "t": "下班后最喜欢的放松方式",
+  "ref": "第10课"
+ },
+ {
+  "t": "喜欢一个人看电影还是和朋友？",
+  "ref": "第10课"
+ },
+ {
+  "t": "感情中最重要的是什么？",
+  "ref": "第16课"
+ },
+ {
+  "t": "你如何平衡工作和个人生活？",
+  "ref": "第16课"
+ },
+ {
+  "t": "你如何看待伴侣间的隐私？",
+  "ref": "第16课"
+ },
+ {
+  "t": "描述一个你和朋友的计划",
+  "ref": "雅思P2 第13-14课"
+ },
+ {
+  "t": "空闲时间你喜欢做计划吗？",
+  "ref": "雅思P1"
+ },
+ {
+  "t": "和朋友的计划取消了怎么办？",
+  "ref": "雅思P1"
+ },
+ {
+  "t": "上周你做了什么？",
+  "ref": "三句话框架 第12课"
+ },
+ {
+  "t": "今天学了什么？",
+  "ref": "三句话框架 第4课"
+ }
+];
+const HINTS = [
+ {
+  "tag": "副词",
+  "text": "Actually / Honestly / Especially",
+  "ex": "Actually, I think..."
+ },
+ {
+  "tag": "副词",
+  "text": "To be honest 说实话",
+  "ex": "To be honest, I'm quite nervous."
+ },
+ {
+  "tag": "句式",
+  "text": "I think ... because ...",
+  "ex": "I think so because..."
+ },
+ {
+  "tag": "句式",
+  "text": "When I ..., I ...（开头亮场景）",
+  "ex": "When I stay with my old friends..."
+ },
+ {
+  "tag": "句式",
+  "text": "If we don't, ...（省略式）",
+  "ex": "If we don't, we will easily have..."
+ },
+ {
+  "tag": "句式",
+  "text": "It's + adj. + to do ...",
+  "ex": "It is impossible to take my job."
+ },
+ {
+  "tag": "句式",
+  "text": "not only ... but also ...",
+  "ex": "not only close our friendship, but also..."
+ },
+ {
+  "tag": "句式",
+  "text": "For example, ...",
+  "ex": "For example, I learn the parameters..."
+ },
+ {
+  "tag": "句式",
+  "text": "Although ..., ...（不加but）",
+  "ex": "Although life is tough, ..."
+ },
+ {
+  "tag": "句式",
+  "text": "After all 毕竟 / In the end 最后",
+  "ex": "After all, work is important."
+ },
+ {
+  "tag": "句式",
+  "text": "So I feel ... / It makes me feel ...",
+  "ex": "It makes me recharge."
+ },
+ {
+  "tag": "句式",
+  "text": "get + 形容词（变化感）",
+  "ex": "Our relationship will get broken."
+ },
+ {
+  "tag": "句式",
+  "text": "There is/are ...（有什么）",
+  "ex": "There are chemical reactions..."
+ },
+ {
+  "tag": "句式",
+  "text": "..., which is ...（补充说明）",
+  "ex": "..., which is sales talk."
+ },
+ {
+  "tag": "副词",
+  "text": "Usually / Recently / Still",
+  "ex": "We usually share our thoughts."
+ },
+ {
+  "tag": "副词",
+  "text": "Definitely / Probably 加强语气",
+  "ex": "Definitely, it's important."
+ },
+ {
+  "tag": "副词",
+  "text": "Anyway 总之（收尾用）",
+  "ex": "Anyway, that's my answer."
+ }
+];
+
+/* ================= 模式切换 ================= */
+let curMode='word'; // word | sentence
+function setMode(m){
+  ['word','sentence','topic'].forEach(x=>{ document.getElementById('mb-'+x).classList.toggle('active',x===m); });
+  document.getElementById('mode-word').classList.toggle('active',m!=='topic');
+  document.getElementById('mode-topic').classList.toggle('active',m==='topic');
+  if(m!=='topic'){
+    curMode=m;
+    if(m==='sentence'){ sentNext(); }
+    else{
+      flashReset();
+      document.getElementById('w-mean').innerHTML='点「开始」<br>看中文，说出英文';
+      document.getElementById('w-word').textContent='?';
+      document.getElementById('w-pho').textContent='?';
+      document.getElementById('w-ex').textContent='';
+      document.getElementById('w-say').style.display='none';
+      document.querySelector('#w-startrow .btn-main').textContent='开始挑战';
+      document.getElementById('w-tip').textContent='3 秒内说出口，点卡片提前翻面 ⚡';
+    }
+  }
+  if(m!=='topic') topicStop();
+}
+
+/* ================= 闪电战 + 造句（倒计时引擎：时间戳驱动，100ms 刷新） ================= */
+const CIRC=2*Math.PI*82;
+let fState='idle', fIdx=-1, fInt=null, fEnd=0, fDur=3, fRight=0, fTotal=0, fStreak=0;
+
+function flashReset(){
+  if(fInt){ clearInterval(fInt); fInt=null; }
+  fState='idle';
+  document.getElementById('word-inner').classList.remove('flipped');
+  document.getElementById('w-graderow').style.display='none';
+  document.getElementById('w-ring').style.display='none';
+  document.getElementById('w-startrow').style.display = curMode==='sentence' ? 'none' : 'flex';
+  document.getElementById('s-actions').style.display = curMode==='sentence' ? 'flex' : 'none';
+}
+
+/* ---------- 造句模式：先亮单词，手动开始计时 / 看课本原句 ---------- */
+function sentNext(){
+  if(fInt){ clearInterval(fInt); fInt=null; }
+  fState='idle';
+  fIdx=Math.floor(Math.random()*WORDS.length);
+  const w=WORDS[fIdx];
+  document.getElementById('word-inner').classList.remove('flipped');
+  // 中译英：正面只给中文，让她自己想出英文并造句
+  document.getElementById('w-mean').innerHTML =
+      '<div style="font-size:22px;font-weight:800">'+w.m.replace(/\n/g,'<br>')+'</div>'
+      +'<div class="tip2">先想出英文单词，再用它造句 🗣</div>'
+      +'<div class="tip">想好后点「开始计时」10 秒说出口</div>';
+  document.getElementById('w-word').textContent='?';
+  document.getElementById('w-pho').textContent='?';
+  document.getElementById('w-ex').textContent='';
+  document.getElementById('w-say').style.display='none';
+  document.getElementById('w-ring').style.display='none';
+  document.getElementById('w-graderow').style.display='none';
+  document.getElementById('w-startrow').style.display='none';
+  document.getElementById('s-actions').style.display='flex';
+}
+function sentStart(){
+  if(fState!=='idle') return;
+  fDur=10;
+  document.getElementById('w-startrow').style.display='none';
+  document.getElementById('s-actions').style.display='none';
+  const ring=document.getElementById('w-ring');
+  ring.style.display='block';
+  document.getElementById('w-cap').textContent='秒';
+  const fg=document.getElementById('w-ringfg');
+  fg.style.strokeDasharray=CIRC;
+  fState='counting';
+  fEnd=Date.now()+fDur*1000;
+  fInt=setInterval(fTick,100);
+  fTick();
+}
+function showExampleNow(){
+  if(fState!=='idle') return;
+  if(fInt){ clearInterval(fInt); fInt=null; }
+  flashReveal();
+}
+
+function flashStart(){
+  if(fState==='counting') return;
+  flashReset();
+  fDur = curMode==='sentence' ? 10 : 3;
+  fIdx=Math.floor(Math.random()*WORDS.length);
+  const w=WORDS[fIdx];
+  const isSent = curMode==='sentence';
+  document.getElementById('word-inner').classList.remove('flipped');
+  // 正面：闪电战只给中文；造句给中英文
+  document.getElementById('w-mean').innerHTML = isSent
+    ? '<div style="font-size:28px;font-weight:800;color:var(--accent)">'+w.w+'</div>'
+      +'<div style="font-size:14px;color:var(--sub)">'+w.p+'</div>'
+      +'<div style="font-size:17px;font-weight:800;margin-top:6px">'+w.m.replace(/\n/g,'<br>')+'</div>'
+      +'<div class="tip2">10 秒内用这个词造句 🗣</div>'
+    : w.m.replace(/\n/g,'<br>');
+  // 背面：翻面瞬间才写入答案（防提前显示）
+  document.getElementById('w-word').textContent = isSent ? w.w : '?';
+  document.getElementById('w-pho').textContent = isSent ? w.p : '?';
+  document.getElementById('w-ex').textContent='';
+  document.getElementById('w-say').style.display='none';
+
+  document.getElementById('w-startrow').style.display='none';
+  document.getElementById('s-actions').style.display='none';
+  document.getElementById('w-graderow').style.display='none';
+  const ring=document.getElementById('w-ring');
+  ring.style.display='block';
+  document.getElementById('w-cap').textContent='秒';
+  const fg=document.getElementById('w-ringfg');
+  fg.style.strokeDasharray=CIRC;
+
+  fState='counting';
+  fEnd=Date.now()+fDur*1000;
+  fInt=setInterval(fTick,100);
+  fTick();
+}
+
+function fTick(){
+  const left=Math.max(0,(fEnd-Date.now())/1000);
+  document.getElementById('w-num').textContent=Math.ceil(left);
+  document.getElementById('w-ringfg').style.strokeDashoffset=CIRC*(1-left/fDur);
+  if(left<=0){
+    clearInterval(fInt); fInt=null;
+    flashReveal();
+  }
+}
+
+/* 提前翻面：说出口了就点卡片或圆环 */
+function earlyReveal(){
+  if(fState==='counting'){
+    if(fInt){ clearInterval(fInt); fInt=null; }
+    flashReveal();
+  }
+}
+
+function flashReveal(){
+  if(fState==='reveal') return;
+  fState='reveal';
+  const w=WORDS[fIdx];
+  const isSent = curMode==='sentence';
+  document.getElementById('w-word').textContent=w.w;
+  document.getElementById('w-pho').textContent=w.p;
+  document.getElementById('w-ex').textContent = isSent ? ('课本原句：'+w.e) : '';
+  document.getElementById('w-say').style.display = isSent ? 'inline-block' : 'none';
+  document.getElementById('w-num').textContent='👀';
+  document.getElementById('word-inner').classList.add('flipped');
+  document.getElementById('w-startrow').style.display='none';
+  document.getElementById('s-actions').style.display='none';
+  tts(isSent ? w.e : w.w);
+  document.getElementById('w-graderow').style.display='flex';
+  fTotal++; fStats();
+}
+
+function flashGrade(knew){
+  if(knew){ fRight++; fStreak++; } else { fStreak=0; }
+  fStats();
+  document.getElementById('w-graderow').style.display='none';
+  document.getElementById('w-ring').style.display='none';
+  fState='idle';
+  if(curMode==='sentence'){ sentNext(); return; }
+  document.getElementById('w-startrow').style.display='flex';
+  if(knew && fStreak>0 && fStreak%10===0) toast('🔥 连击 '+fStreak+'！太强了');
+}
+function fStats(){
+  document.getElementById('st-right').textContent=fRight;
+  document.getElementById('st-total').textContent=fTotal;
+  document.getElementById('st-streak').textContent='🔥'+fStreak;
+}
+
+/* ================= 话题演讲（同样时间戳驱动） ================= */
+let tState='idle', tIdx=-1, tInt=null, tEnd=0, tHintIdx=0, tHintTimers=[];
+function topicNext(){
+  topicStop();
+  tIdx=Math.floor(Math.random()*TOPICS.length);
+  document.getElementById('t-text').textContent=TOPICS[tIdx].t;
+  const ref=document.getElementById('t-ref');
+  ref.textContent=TOPICS[tIdx].ref; ref.style.display='inline-block';
+  resetTopicUI();
+  document.getElementById('t-start').disabled=false;
+}
+function resetTopicUI(){
+  document.getElementById('t-hints').innerHTML='<div class="hint-empty">开口 10 秒后，学过的副词和句式会陆续出现——<br>预感下一句要这么接，就不会卡壳</div>';
+  document.getElementById('t-num').textContent='60';
+  const fg=document.getElementById('t-ringfg');
+  fg.style.strokeDasharray=CIRC; fg.style.strokeDashoffset=0;
+}
+function topicStart(){
+  if(tIdx<0) topicNext();
+  topicStop(); tState='run'; tHintIdx=0;
+  document.getElementById('t-start').disabled=true;
+  document.getElementById('t-hints').innerHTML='';
+  tEnd=Date.now()+60000;
+  tInt=setInterval(tTickTopic,250); tTickTopic();
+  document.getElementById('t-start').textContent='🎤 说满 60 秒…';
+  tHintTimers.push(setTimeout(topicHint,10000));
+  for(let d=18; d<=52; d+=8.5){ tHintTimers.push(setTimeout(topicHint, d*1000)); }
+}
+function tTickTopic(){
+  const left=Math.max(0,(tEnd-Date.now())/1000);
+  document.getElementById('t-num').textContent=Math.ceil(left);
+  document.getElementById('t-ringfg').style.strokeDashoffset=CIRC*(1-left/60);
+  if(left<=0) topicFinish();
+}
+function topicHint(){
+  if(tHintIdx>=HINTS.length) return;
+  const h=HINTS[tHintIdx++];
+  const zone=document.getElementById('t-hints');
+  const empty=zone.querySelector('.hint-empty'); if(empty) empty.remove();
+  const chip=document.createElement('div');
+  chip.className='hint-chip'+(h.tag==='句式'?' sentence':'');
+  chip.innerHTML='<span class="tag">'+h.tag+'</span><div>'+h.text+'<div class="ex">'+h.ex+'</div></div>';
+  zone.appendChild(chip);
+}
+function topicFinish(){
+  if(tInt){ clearInterval(tInt); tInt=null; }
+  tHintTimers.forEach(t=>clearTimeout(t)); tHintTimers=[];
+  tState='done';
+  document.getElementById('t-num').textContent='✓';
+  toast('🎉 说满 1 分钟！');
+  const zone=document.getElementById('t-hints');
+  const chip=document.createElement('div');
+  chip.className='hint-chip sentence';
+  chip.innerHTML='<span class="tag">🎉</span><div>挑战成功！点击「换个话题」再来一轮</div>';
+  zone.appendChild(chip);
+  document.getElementById('t-start').textContent='🎤 再来一遍';
+  document.getElementById('t-start').disabled=false;
+}
+function topicStop(){
+  if(tInt){ clearInterval(tInt); tInt=null; }
+  tHintTimers.forEach(t=>clearTimeout(t)); tHintTimers=[];
+  if(tState==='run'){ tState='idle'; document.getElementById('t-start').textContent='🎤 开始说话'; document.getElementById('t-start').disabled=false; }
+}
+/* 支持 index 首页 deep-link：practice.html#word / #sentence / #topic */
+(function(){
+  const h = location.hash.replace("#","");
+  if(h==="sentence" || h==="word" || h==="topic") setMode(h);
+})();
+topicNext();
+</script>
+</body>
+</html>
