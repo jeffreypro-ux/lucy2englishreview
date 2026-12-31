@@ -1428,6 +1428,49 @@ const LESSONS = [
       ]},
       { h: "七、课后作业", type: "homework", text: "把「今年复盘 + 2027 打算」写成稿子背下来；复习本课红色重点；继续抄单词造句。" }
     ]
+  },
+  {
+    id: 25,
+    date: "2026-12-30",
+    title: "第二十五课：一词一练对话课",
+    subtitle: "Mike 老师 · 每词造句+提问 · 表达纠错",
+    sections: [
+      { h: "一、课堂规则升级", type: "list", items: [
+        "每个单词练 <b>2-3 次</b>：造一个句子，或<b>用这个词问老师一个问题</b>——带入对话才记得牢",
+        "老师语速快、句子长时：<span class='en'>Could you speak again?</span>（慢速版：say it slowly）",
+        "听力规则：get 到意思就直接回应，别问「是不是这个意思」"
+      ]},
+      { h: "二、一词一练精选（11 组对话）", type: "list", items: [
+        "<span class='en'>circle</span> 圈出（v.）/循环·圈子（n.）：<span class='en'>You should circle the right answer. If you don't circle the right answer, you will lose the points.</span>",
+        "<span class='en'>even</span> 甚至（递进）：<span class='en'>You will lose the points and even fail the exam.</span>",
+        "<span class='en'>reach</span> 达到：<span class='en'>If you want to reach your goal, you should study hard.</span> · 问句：<span class='en'>What do you want to reach in the next year?</span>（in the next year 放句尾更顺）",
+        "<span class='en'>weight</span> 体重：increase my weight 增重 / lose weight 减肥",
+        "<span class='en'>share</span> 分享：<span class='en'>If you have to give something to your friends, what things do you want to share? — I want to share my knowledge.</span>",
+        "<span class='en'>stranger</span> 陌生人：<span class='en'>When I meet someone I don't know, I'm willing to share my kindness to them.</span>（kindness 善意）",
+        "<span class='en'>vicious</span> 凶猛的：<span class='en'>If you meet a vicious dog when walking your dog, stand still and don't move.</span>",
+        "<span class='en'>skill</span> 技能金句：<span class='en'>I want to learn how to get along well with my direct leader and how to balance my work and my life.</span>",
+        "<span class='en'>direction</span> 方向：<span class='en'>Actually, I don't have a new direction. Getting up early and going to bed early is good progress for me.</span>",
+        "<span class='en'>directly</span> 直接地（副词修饰动词）：<span class='en'>Do you go home directly after work? — No, I go to a restaurant first because I live alone.</span>",
+        "<span class='en'>meaningful</span> 有意义的：<span class='en'>Raising my dog is meaningful — I give him water and food and teach him how to go to the toilet. It gives me some feelings about life and growing up.</span>"
+      ]},
+      { h: "三、⚠️ 本课表达纠错（小改）", type: "list", items: [
+        "❌ until the dog come across me → ✅ <span class='en'>until it passes me</span>（come across 是「偶遇」，狗「走过」用 pass）",
+        "❌ come across the road → ✅ <span class='en'>cross the road</span>（cross 是动词；across 只是介词：go across the road）",
+        "❌ and even don't pass the exam → ✅ <span class='en'>and even fail the exam</span>（更地道）",
+        "❌ share your friends → ✅ <span class='en'>share something with your friends</span>（share sth <b>with</b> sb）",
+        "❌ he gave me feelings about grow up myself → ✅ <span class='en'>It gives me some feelings about life and growing up.</span>（it 三单 gives；grow up myself → growing up）",
+        "❌ you will lose the point → ✅ <span class='en'>lose points</span>（复数更自然）"
+      ]},
+      { h: "四、本课语言点", type: "list", items: [
+        "<span class='en'>come across</span> = 偶然遇到（人/事），❌ 不表示「经过路口」",
+        "<span class='en'>hesitate</span> 徘徊犹豫 · <span class='en'>not sure</span> 不确定：It's good to do something. <span class='en'>It's good for me to reach out to somebody.</span>",
+        "辨析：<span class='en'>process</span> 过程 · <span class='en'>progress</span> 进步（c 在前 g 在后：先有过程才有进步）· program 编程 · procedure 流程",
+        "外卖话题：<span class='en'>takeaway</span> 外卖 · <span class='en'>order the takeaway</span> 下单 · <span class='en'>fresh</span> 新鲜 · <span class='en'>plastic box</span> 塑料盒 · <span class='en'>appetite</span> 胃口 · <span class='en'>good mood</span> 好心情",
+        "<span class='en'>exam</span> 考试 · <span class='en'>pass the exam</span> 通过 · <span class='en'>lose points</span> 丢分",
+        "遛狗场景串词：<span class='en'>walk my dog / my dog's friend / go back home at eight thirty</span>"
+      ]},
+      { h: "五、课后作业", type: "homework", text: "继续抄单词+造句；把本课 11 组对话挑 5 组读顺；复习范文四篇准备脱稿检查。" }
+    ]
   }
   // ★★★ 新课程粘贴在这一行上方 ★★★
 ];
@@ -1664,7 +1707,17 @@ const WORDS = [
   { w:"behavior",  p:"/bɪˈheɪvjə/",     m:"n. 行为",             e:"I cannot bear this behavior." },
   { w:"complicated",  p:"/ˈkɒmplɪkeɪtɪd/",     m:"adj. 复杂的",             e:"I'm starting to feel the complicated society." },
   { w:"reality",  p:"/riˈæləti/",     m:"n. 现实",             e:"You have to face the reality." },
-  { w:"judgment",  p:"/ˈdʒʌdʒmənt/",     m:"n. 评价；判断",             e:"We both know who is wrong, so there is no judgment." }
+  { w:"judgment",  p:"/ˈdʒʌdʒmənt/",     m:"n. 评价；判断",             e:"We both know who is wrong, so there is no judgment." },
+  { w:"circle",  p:"/ˈsɜːkl/",    m:"v. 圈出；n. 圆圈",            e:"You should circle the right answer." },
+  { w:"kindness",  p:"/ˈkaɪndnəs/",    m:"n. 善意",            e:"I'm willing to share my kindness to strangers." },
+  { w:"appetite",  p:"/ˈæpɪtaɪt/",    m:"n. 胃口",            e:"I don't have a good appetite when food is in a plastic box." },
+  { w:"takeaway",  p:"/ˈteɪkəweɪ/",    m:"n. 外卖",            e:"Why don't you order the takeaway?" },
+  { w:"plastic",  p:"/ˈplæstɪk/",    m:"adj. 塑料的",            e:"Everything is put in the plastic box." },
+  { w:"mood",  p:"/muːd/",    m:"n. 心情",            e:"I don't have a good mood to eat it." },
+  { w:"personal",  p:"/ˈpɜːsənl/",    m:"adj. 个人的",            e:"Do you have a new direction about your personal life?" },
+  { w:"exam",  p:"/ɪɡˈzæm/",    m:"n. 考试",            e:"You will even fail the exam." },
+  { w:"hesitate",  p:"/ˈhezɪteɪt/",    m:"v. 犹豫",            e:"Don't hesitate — cross the road when it's safe." },
+  { w:"cross",  p:"/krɒs/",    m:"v. 穿过",            e:"You should cross the road directly." }
   // ★★★ 新单词粘贴在这一行上方 ★★★
 ];
 
@@ -1885,6 +1938,12 @@ const MODELS = [
     "<span class='en'>I learned something unexpected this year.</span>",
     "<span class='en'>In 2027, I will stick to doing my own things well. I want to learn some qualities about how to get along with my colleagues and protect my body healthy.</span>"
   ]},
+  { t: "Raising my dog（养狗的意义）", ref: "第 25 课", items: [
+    "Raising my dog is very meaningful to me.",
+    "When he was a baby, I took care of him every day.",
+    "During this process, it gives me some feelings about life and growing up.",
+    "It is impossible to give him up, even though I have a baby one day."
+  ] },
   { t: "What do you think of plans?", ref: "第 18 课", items: [
     "<span class='en'>I think making plans in my free time is very important.</span>",
     "<span class='en'>Actually, making plans can give me a sense of direction and let me know what I do in the next step.</span>",
@@ -2213,7 +2272,8 @@ const TOPICS = [
   "Describe what happened today",
   "Why do you learn boxing?",
   "Describe a time when you helped someone (IELTS P2)",
-  "Talk about this year and your plan for next year"
+  "Talk about this year and your plan for next year",
+"What skills do you want to learn next year?"
 ];
 const T = {
   total: 30, left: 30, running: false, end: 0, int: null,
